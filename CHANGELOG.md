@@ -2,6 +2,10 @@
 
 ## 2026.11.24 - 2026-11-24
 
+### Fixed
+
+- Daily Release is stuck on an already occupied pm-reduce@2026.11.6 coordinate ([reduce-github-55bfd1eb0472-21](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/issues/reduce-github-55bfd1eb0472-21.toon))
+
 ### Other
 
 - Adopt pm-cli 2026.11.24 host-aligned SDK behaviour ([reduce-sdk-1122](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/chores/reduce-sdk-1122.toon))
