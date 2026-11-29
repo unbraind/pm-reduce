@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
+import { defaultCanonicalTagResolver, inspectReleaseCaller } from 'pm-ops/release-caller';
 import { isScalar, parseDocument } from 'yaml';
 
 /** Inputs and permissions the package deliberately passes to the shared transaction. */
@@ -32,6 +33,40 @@ test('Dependabot can replace the workflow SHA and canonical tag comment together
   assert.deepEqual(dependabot.errors, []);
   const config = dependabot.toJS() as { updates: { 'package-ecosystem': string; directory: string }[] };
   assert.ok(config.updates.some(update => update['package-ecosystem'] === 'github-actions' && update.directory === '/'));
+});
+
+const recoveryTag = 'v2026.11.19';
+const recoverySha = '6fa60e56331d0fd831421f2221d46d038d4a2360';
+
+/** Accept only a verified canonical caller at or after the occupied-candidate fix. */
+function verifyRecoveryCaller(source: string, resolveTag: (tag: string) => Readonly<Record<string, string>> = defaultCanonicalTagResolver): void {
+  const result = inspectReleaseCaller(source, tag => {
+    // The floor is a base release, so every -N on that date qualifies.
+    const date = tag.replace(/-\d+$/u, '');
+    if (!/^v\d{4}\.\d{2}\.\d{2}$/u.test(date) || date < recoveryTag) return {};
+    return tag === recoveryTag ? { [tag]: recoverySha } : resolveTag(tag);
+  });
+  assert.equal(result.status, 'verified', `pm-reduce#21 requires a verified ${recoveryTag} or later: ${result.errors.join(', ')}`);
+}
+
+test('Daily Release uses a workflow that can retire an occupied candidate after a protected squash', () => {
+  verifyRecoveryCaller(text);
+});
+
+test('successors including same-day releases require their own canonical SHA', () => {
+  const refs: Record<string, string> = { 'v2026.11.19-1': 'b'.repeat(40), 'v2026.11.22': 'c'.repeat(40) };
+  const proposed = document.clone();
+  const pin = proposed.getIn(['jobs', 'release', 'uses'], true);
+  assert.ok(isScalar(pin));
+  for (const [tag, sha] of Object.entries(refs)) {
+    pin.comment = ' ' + tag;
+    pin.value = 'unbraind/pm-ops/.github/workflows/daily-release.yml@' + sha;
+    verifyRecoveryCaller(proposed.toString(), () => refs);
+    pin.value = 'unbraind/pm-ops/.github/workflows/daily-release.yml@' + recoverySha;
+    assert.throws(() => verifyRecoveryCaller(proposed.toString(), () => refs), /requires a verified/u);
+  }
+  pin.comment = ' v2099.01.01';
+  assert.throws(() => verifyRecoveryCaller(proposed.toString(), () => { throw new Error('unavailable'); }), /unverified-offline/u);
 });
 
 test('caller grants the shared transaction permissions without workflow-level privileges or secrets', () => {
