@@ -6,8 +6,20 @@ status: open
 priority: 2
 tags[2]: "gh:unbraind/pm-reduce#21","github_author:unbraind"
 created_at: "2026-11-19T15:18:56Z"
-updated_at: "2026-11-20T11:53:33.089Z"
+updated_at: "2026-11-29T09:45:34.213Z"
 author: pm-github
+comments[4]{created_at,author,text}:
+  "2026-11-29T09:38:27.194Z",codex-agent,"Read both historical reconcile logs. Both stopped at Live publication identity disagrees, before publication or Bun verification. The public npm archive differs from the receipt on PR 12. On main, PR 22 already pins the workflow that retired this intent and PR 23 already released the replacement. Verify the protected checks, registry and GitHub receipts, then cover the caller rollback and record operator guidance without initiating another release."
+  "2026-11-29T09:43:56.690Z",codex-agent,"Revert proof in a disposable package copy: restored the actual pre-22 release.yml from b4882442 (pm-ops v2026.11.14). Seven of eight caller tests passed; only the occupied-candidate compatibility test failed on its minimum release assertion. Keeping that old SHA with the v2026.11.19 comment instead failed the same test on the exact SHA. Restoring the main caller passed all 8. Replaying the same archived protected-squash candidate against the two exact pm-ops decision modules threw Live publication identity disagrees before the pin change and returned occupied afterward. Ambiguous attempts, unproven timing, missing checks and existing Git publication evidence remained blocked."
+  "2026-11-29T09:44:40.918Z",codex-agent,"Verified both immutable Actions archives against their archive digests and their preparation receipts. Candidate 12 tarball SHA-256 49f1f633138937492ea07c02e0f675d8433c884426295f8884fc341a52a0466e differed from npm 07317b9b5b8d3cd7eb45b5923416a5f444f4b1f9212cf5ce05ae5ace8e2b4f23. Its exact tag and release still returned 404. PR 22 preserved that coordinate and retired only the candidate. On PR 23 all three required checks passed at d58e6f4c. The GitHub tarball matched npm 2026.11.19 byte for byte (SHA-256 911b4ca4dd1b0b61f636ba6feabd3e5b77ba34074caa96ca1b99f8ab83731b8a). The exact pinned Sigstore verifier authenticated the signer at 6fa60e56 and source at tag 921ec79d, with wrong source, digest and signer rejected. The release and Bun jobs passed in run 44603579557. Independent npm and Bun installs of the exact version passed. Four artifact and continuation replay tests plus a registry-adapter test passed, including HTTP 503 and unreadable evidence. The previous operator disposition and release satisfy the recovery criteria. No additional release action or upstream change is needed."
+  "2026-11-29T09:45:23.363Z",codex-agent,"Local gates passed: npm run typecheck, npm run lint, npm run identity:check (119 files and zero violations), npm run verify:release-publish-attestation, and 53/53 targeted tests across release-workflow, workflow, privacy, privacy-gates, corpus-privacy, documentation and contracts. Pinned pm test --run --progress passed its 1/1 linked command (8/8 caller tests) in a copied tracker. The proposed v2026.11.22 caller from Dependabot PR 33 also passed all 8 caller contracts in the disposable copy. Exact-head PR CI owns coverage and the release gates. The full Bun release gate is configured on main and scheduled CI Deep."
+files[2]{path,scope}:
+  .github/workflows/release.yml,project
+  test/release-workflow.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/release-workflow.test.ts,project,codex-agent,"2026-11-29T09:42:01.939Z",local_mutation,fix/daily-release-occupied-coordinate
+docs[1]{path,scope}:
+  docs/release-caller-rollout.md,project
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-11-19T15:18:56Z"

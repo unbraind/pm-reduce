@@ -34,6 +34,19 @@ test('Dependabot can replace the workflow SHA and canonical tag comment together
   assert.ok(config.updates.some(update => update['package-ecosystem'] === 'github-actions' && update.directory === '/'));
 });
 
+test('Daily Release uses a workflow that can retire an occupied candidate after a protected squash', () => {
+  const pin = document.getIn(['jobs', 'release', 'uses'], true);
+  assert.ok(isScalar(pin));
+  // Canonical tags use zero-padded dates. A same-day -N release follows the base tag.
+  // The existing attestation gate verifies the tag/SHA binding for subsequent updates.
+  const tag = pin.comment?.trim() ?? '';
+  assert.ok(tag >= 'v2026.11.19', 'pm-reduce#21 requires pm-ops v2026.11.19 or later');
+  if (tag === 'v2026.11.19') {
+    assert.equal(caller.jobs.release.uses,
+      'unbraind/pm-ops/.github/workflows/daily-release.yml@6fa60e56331d0fd831421f2221d46d038d4a2360');
+  }
+});
+
 test('caller grants the shared transaction permissions without workflow-level privileges or secrets', () => {
   assert.deepEqual(caller.permissions, {});
   assert.deepEqual(caller.jobs.release.permissions, { contents: 'write', 'pull-requests': 'write', actions: 'write', checks: 'read', 'id-token': 'write', issues: 'write' });
