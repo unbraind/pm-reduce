@@ -12,6 +12,7 @@
 
 ### Dependencies
 
+- Bump the dependencies group with 2 updates
 - Bump the codeql-action group with 2 updates ([#35](https://github.com/unbraind/pm-reduce/pull/35))
 - Bump the codeql-action group with 2 updates ([#32](https://github.com/unbraind/pm-reduce/pull/32))
 - Bump @babel/parser ([#29](https://github.com/unbraind/pm-reduce/pull/29))
