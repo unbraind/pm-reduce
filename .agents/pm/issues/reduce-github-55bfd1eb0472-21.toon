@@ -6,10 +6,11 @@ status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-reduce#21","github_author:unbraind"
 created_at: "2026-11-19T15:18:56Z"
-updated_at: "2026-11-29T12:15:04.551Z"
+updated_at: "2026-12-03T02:38:11.720Z"
 closed_at: "2026-11-29T10:10:15Z"
 completed_at: "2026-11-29T10:10:15Z"
 author: pm-github
+release: v2026.11.24
 comments[7]{created_at,author,text}:
   "2026-11-29T09:38:27.194Z",codex-agent,"Read both historical reconcile logs. Both stopped at Live publication identity disagrees, before publication or Bun verification. The public npm archive differs from the receipt on PR 12. On main, PR 22 already pins the workflow that retired this intent and PR 23 already released the replacement. Verify the protected checks, registry and GitHub receipts, then cover the caller rollback and record operator guidance without initiating another release."
   "2026-11-29T09:43:56.690Z",codex-agent,"Revert proof in a disposable package copy: restored the actual pre-22 release.yml from b4882442 (pm-ops v2026.11.14). Seven of eight caller tests passed; only the occupied-candidate compatibility test failed on its minimum release assertion. Keeping that old SHA with the v2026.11.19 comment instead failed the same test on the exact SHA. Restoring the main caller passed all 8. Replaying the same archived protected-squash candidate against the two exact pm-ops decision modules threw Live publication identity disagrees before the pin change and returned occupied afterward. Ambiguous attempts, unproven timing, missing checks and existing Git publication evidence remained blocked."
@@ -31,7 +32,7 @@ github_closed_at: "2026-11-29T10:10:15Z"
 github_created_at: "2026-11-19T15:18:56Z"
 github_link_only: false
 github_number: 21
-github_release: ""
+github_release: v2026.11.24
 github_state: closed
 github_state_reason: completed
 github_updated_at: "2026-11-29T10:10:15Z"
