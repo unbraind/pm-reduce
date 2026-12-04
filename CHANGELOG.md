@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2026.12.4 - 2026-12-04
 
 ### Dependencies
 
-- Bump cross-spawn from 7.0.6 to 7.1.2
+- Bump cross-spawn from 7.0.6 to 7.1.2 ([#44](https://github.com/unbraind/pm-reduce/pull/44))
 
 ## 2026.12.3 - 2026-12-03
 
