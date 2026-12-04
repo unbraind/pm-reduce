@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Dependencies
+
+- Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml
+
 ## 2026.12.4 - 2026-12-04
 
 ### Dependencies
