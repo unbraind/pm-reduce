@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2026.12.7 - 2026-12-07
 
 ### Dependencies
 
-- Bump the dependencies group with 3 updates
+- Bump the dependencies group with 3 updates ([#48](https://github.com/unbraind/pm-reduce/pull/48))
 
 ## 2026.12.5 - 2026-12-05
 
