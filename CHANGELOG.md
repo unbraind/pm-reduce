@@ -1,10 +1,16 @@
 # Changelog
 
-## Unreleased
+## 2026.12.11 - 2026-12-11
 
 ### Fixed
 
 - Release-attestation test depends on the installed pm-ops snapshot's tags ([reduce-attestation-fixture-50](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/issues/reduce-attestation-fixture-50.toon))
+
+### Dependencies
+
+- Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml ([#54](https://github.com/unbraind/pm-reduce/pull/54))
+- Bump actions/setup-node from 7.1.0 to 7.2.0 ([#55](https://github.com/unbraind/pm-reduce/pull/55))
+- Bump the pm-toolchain group across 1 directory with 3 updates ([#41](https://github.com/unbraind/pm-reduce/pull/41))
 
 ## 2026.12.7 - 2026-12-07
 
