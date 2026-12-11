@@ -35,38 +35,83 @@ test('Dependabot can replace the workflow SHA and canonical tag comment together
   assert.ok(config.updates.some(update => update['package-ecosystem'] === 'github-actions' && update.directory === '/'));
 });
 
-const recoveryTag = 'v2026.11.19';
-const recoverySha = '6fa60e56331d0fd831421f2221d46d038d4a2360';
-
 /** Accept only a verified canonical caller at or after the occupied-candidate fix. */
-function verifyRecoveryCaller(source: string, resolveTag: (tag: string) => Readonly<Record<string, string>> = defaultCanonicalTagResolver): void {
+function verifyRecoveryCaller(source: string, minimumDate: string, resolveTag: (tag: string) => Readonly<Record<string, string>>): void {
   const result = inspectReleaseCaller(source, tag => {
     // The floor is a base release, so every -N on that date qualifies.
-    const date = tag.replace(/-\d+$/u, '');
-    if (!/^v\d{4}\.\d{2}\.\d{2}$/u.test(date) || date < recoveryTag) return {};
-    return tag === recoveryTag ? { [tag]: recoverySha } : resolveTag(tag);
+    const date = /^v(\d{4}\.\d{2}\.\d{2})(?:-\d+)?$/u.exec(tag)?.[1];
+    return date !== undefined && date >= minimumDate ? resolveTag(tag) : {};
   });
-  assert.equal(result.status, 'verified', `pm-reduce#21 requires a verified ${recoveryTag} or later: ${result.errors.join(', ')}`);
+  assert.equal(result.status, 'verified', `pm-reduce#21 requires a verified v${minimumDate} or later: ${result.errors.join(', ')}`);
 }
 
 test('Daily Release uses a workflow that can retire an occupied candidate after a protected squash', () => {
-  verifyRecoveryCaller(text);
+  const minimumDate = '2026.11.19';
+  // Keep the audited recovery commit verifiable on older snapshots that predate it.
+  verifyRecoveryCaller(text, minimumDate, tag => tag === `v${minimumDate}`
+    ? { [tag]: '6fa60e56331d0fd831421f2221d46d038d4a2360' }
+    : defaultCanonicalTagResolver(tag));
 });
 
+/** Read the shipped evidence next to the installed pm-ops public caller export. */
+function bundledReleaseMetadata(): {
+  tags: Record<string, string>;
+  workflows?: Record<string, object | null>;
+} {
+  const snapshot = new URL('./release-metadata.json', import.meta.resolve('pm-ops/release-caller'));
+  return JSON.parse(readFileSync(snapshot, 'utf8'));
+}
+
+/** Render a standalone reusable caller whose only variables are the tag and SHA. */
+function recoveryCallerFixture(tag: string, sha: string): string {
+  return `name: Recovery caller fixture
+on:
+  schedule:
+    - cron: '41 3 * * *'
+  workflow_dispatch:
+    inputs:
+      publication-commit:
+        type: string
+permissions: {}
+jobs:
+  release:
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+      checks: read
+      id-token: write
+      issues: write
+    uses: unbraind/pm-ops/.github/workflows/daily-release.yml@${sha} # ${tag}
+    with:
+      node-version: '22.19.0'
+`;
+}
+
 test('successors including same-day releases require their own canonical SHA', () => {
-  const refs: Record<string, string> = { 'v2026.11.19-1': 'b'.repeat(40), 'v2026.11.22': 'c'.repeat(40) };
-  const proposed = document.clone();
-  const pin = proposed.getIn(['jobs', 'release', 'uses'], true);
-  assert.ok(isScalar(pin));
-  for (const [tag, sha] of Object.entries(refs)) {
-    pin.comment = ' ' + tag;
-    pin.value = 'unbraind/pm-ops/.github/workflows/daily-release.yml@' + sha;
-    verifyRecoveryCaller(proposed.toString(), () => refs);
-    pin.value = 'unbraind/pm-ops/.github/workflows/daily-release.yml@' + recoverySha;
-    assert.throws(() => verifyRecoveryCaller(proposed.toString(), () => refs), /requires a verified/u);
+  const { tags, workflows } = bundledReleaseMetadata();
+  // A newer inspector requires both an exact tag match and evidence of a reusable callee.
+  // Older tag-only snapshots do not perform the callee check.
+  const [baseSha, sameDaySha, laterSha] = [...new Set(Object.values(tags))]
+    .filter(sha => workflows === undefined || Boolean(workflows[sha]));
+  assert.ok(baseSha && sameDaySha && laterSha, 'pm-ops must bundle three distinct usable release SHAs');
+
+  const minimumDate = '2099.01.02';
+  const baseTag = `v${minimumDate}`;
+  const successors = [[`${baseTag}-1`, sameDaySha], ['v2099.01.03', laterSha]] as const;
+  const olderTag = 'v2099.01.01';
+  const offlineTag = 'v2099.01.04';
+  const refs = Object.fromEntries([[olderTag, baseSha], [baseTag, baseSha], ...successors]);
+  for (const tag of [...Object.keys(refs), offlineTag]) {
+    assert.ok(!Object.hasOwn(tags, tag), `fixture tag ${tag} must not exist in the bundled snapshot`);
   }
-  pin.comment = ' v2099.01.01';
-  assert.throws(() => verifyRecoveryCaller(proposed.toString(), () => { throw new Error('unavailable'); }), /unverified-offline/u);
+
+  for (const [tag, sha] of successors) {
+    verifyRecoveryCaller(recoveryCallerFixture(tag, sha), minimumDate, () => refs);
+    assert.throws(() => verifyRecoveryCaller(recoveryCallerFixture(tag, baseSha), minimumDate, () => refs), /must match the exact canonical pm-ops release tag/u);
+  }
+  assert.throws(() => verifyRecoveryCaller(recoveryCallerFixture(olderTag, baseSha), minimumDate, () => refs), /must match the exact canonical pm-ops release tag/u);
+  assert.throws(() => verifyRecoveryCaller(recoveryCallerFixture(offlineTag, laterSha), minimumDate, () => { throw new Error('unavailable'); }), /unverified-offline/u);
 });
 
 test('caller grants the shared transaction permissions without workflow-level privileges or secrets', () => {
