@@ -2,12 +2,17 @@ id: reduce-attestation-fixture-50
 title: Release-attestation test depends on the installed pm-ops snapshot's tags
 description: ""
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[1]: "gh:unbraind/pm-reduce#50"
 created_at: "2026-12-11T13:16:15.062Z"
-updated_at: "2026-12-11T13:23:51.279Z"
+updated_at: "2026-12-11T14:00:21.992Z"
+closed_at: "2026-12-11T14:00:21.940Z"
+completed_at: "2026-12-11T14:00:21.940Z"
 author: codex-agent
+resolution: Implemented and merged in #51 (db7b670).
+expected_result: The change described by this item is on main.
+actual_result: "Merged in #51 as db7b670; checks successful at head 0834d39: CodeQL, codeql, test (22), test (26)."
 comments[4]{created_at,author,text}:
   "2026-12-11T13:16:23.591Z",codex-agent,"Confirmed both #41 CI failures and reproduced on the unchanged test file with pm-ops and pm CLI 2026.12.11 (8 passed, 1 failed). Isolate exact-SHA fixture behavior from installed snapshot tag membership, preserve the real caller check, and run both toolchains."
   "2026-12-11T13:18:03.644Z",codex-agent,"The new verifier checks reusable workflow evidence at the resolved SHA. The fixture uses synthetic tags and distinct shipped SHAs with usable workflow evidence when capabilities are bundled, keeping the real caller check separate. It rejects the base SHA under either successor tag, a pre-floor caller, and an unavailable tag lookup."
@@ -19,6 +24,7 @@ tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   node --test --test-concurrency=2 test/release-workflow.test.ts,project,codex-agent,"2026-12-11T13:18:30.133Z",local_mutation,test/attestation-fixture-independence
 docs[1]{path,scope}:
   docs/release-caller-rollout.md,project
+close_reason: "Delivered by #51 \"Prove release attestation with fixture callers, not the installed pm-ops snapshot (fixes #50)\" (merged as db7b670). Checks successful at the PR head 0834d39: CodeQL, codeql, test (22), test (26)."
 github_number: 50
 github_url: "https://github.com/unbraind/pm-reduce/issues/50"
 body: ""

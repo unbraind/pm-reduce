@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-### Dependencies
+### Fixed
 
-- Bump the pm-toolchain group across 1 directory with 3 updates
+- Release-attestation test depends on the installed pm-ops snapshot's tags ([reduce-attestation-fixture-50](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/issues/reduce-attestation-fixture-50.toon))
 
 ## 2026.12.7 - 2026-12-07
 
