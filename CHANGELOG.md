@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Clear the moderate glob advisories in the development dependency graph ([reduce-ntp0](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/tasks/reduce-ntp0.toon))
+
 ## 2026.12.11 - 2026-12-11
 
 ### Fixed
