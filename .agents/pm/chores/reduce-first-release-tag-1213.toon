@@ -1,0 +1,23 @@
+id: reduce-first-release-tag-1213
+title: Restore the first npm release tag and changelog section
+description: Restore the changelog section for the first npm publication from its verified source commit and pin pm-changelog 2026.12.12.
+type: Chore
+status: open
+priority: 2
+tags[1]: "gh:unbraind/pm-cli-companion#437"
+created_at: "2026-12-13T00:35:54.645Z"
+updated_at: "2026-12-13T00:36:58.647Z"
+author: codex-agent
+comments[3]{created_at,author,text}:
+  "2026-12-13T00:35:59.316Z",codex-agent,"Verify the npm publication time, the source commit and the artifact section before creating a tag. Regenerate the changelog and compare every published section against its baseline."
+  "2026-12-13T00:36:50.992Z",codex-agent,"Verified npm publication 2026-11-15T19:45:12.054Z and source commit 639d4d839d992b209124eeb50217e579ed93caad. The npm artifact and source 2026.11.6 section share SHA-256 20851113b6648e77b9c12897d4a280a814b9518eb5b887da984744945dc4e99d. The proposed lightweight tag is v2026.11.06."
+  "2026-12-13T00:36:53.501Z",codex-agent,"The restored section matches the artifact byte for byte. Regeneration changes existing tagged sections 2026.11.24 and 2026.11.19, so the tag stays local. A second generation is byte-identical and changelog:check passes on the generated candidate, which fails the section comparison against main. The release workflow tests passed 9/9 through pm and directly, and typecheck and lint passed."
+files[3]{path,scope}:
+  package-lock.json,project
+  package.json,project
+  test/release-workflow.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/release-workflow.test.ts,project,codex-agent,"2026-12-13T00:36:25.721Z",local_mutation,fix/restore-first-release-tag-1213
+docs[1]{path,scope,note}:
+  CHANGELOG.md,project,Published section and current release notes
+body: ""
