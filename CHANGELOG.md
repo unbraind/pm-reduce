@@ -6,6 +6,10 @@
 
 - Clear the moderate glob advisories in the development dependency graph ([reduce-ntp0](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/tasks/reduce-ntp0.toon))
 
+### Other
+
+- Restore the first npm release tag and changelog section ([reduce-first-release-tag-1213](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/chores/reduce-first-release-tag-1213.toon))
+
 ## 2026.12.11 - 2026-12-11
 
 ### Fixed
