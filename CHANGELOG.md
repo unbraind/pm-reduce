@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Restore published changelog corrections ([reduce-restore-published-sections-1214](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/chores/reduce-restore-published-sections-1214.toon))
+
 ## 2026.12.13 - 2026-12-13
 
 ### Security

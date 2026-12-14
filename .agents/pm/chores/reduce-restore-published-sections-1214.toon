@@ -2,12 +2,17 @@ id: reduce-restore-published-sections-1214
 title: Restore published changelog corrections
 description: Restore omitted same-repository PR references from the last complete published sections using declared source tags.
 type: Chore
-status: open
+status: closed
 priority: 2
 tags[1]: "gh:unbraind/pm-changelog#476"
 created_at: "2026-12-14T09:43:46.879Z"
-updated_at: "2026-12-14T09:44:41.523Z"
+updated_at: "2026-12-14T10:04:42.802Z"
+closed_at: "2026-12-14T10:04:42.791Z"
+completed_at: "2026-12-14T10:04:42.791Z"
 author: codex-agent
+resolution: Implemented and merged in #64 (6c19cd1).
+expected_result: The change described by this item is on main.
+actual_result: "Merged in #64 as 6c19cd1; checks successful at head 1a06cf0: CodeQL, codeql, test (22), test (26)."
 comments[2]{created_at,author,text}:
   "2026-12-14T09:43:52.521Z",codex-agent,"Measured 9 missing published PR-link occurrences against v2026.12.11. 2026.11.19: #16, #15, #13, #14, #7, #6, #5, #3, #4. Pin pm-changelog 2026.12.14 and restore the affected original release sections with declared published overrides."
   "2026-12-14T09:44:37.923Z",codex-agent,"Verified 9 restored PR-link occurrences in their original release sections, with every main HTTPS link occurrence preserved in its own section. Generation is byte-identical on repeat. Removing only the overrides reproduces all 9 omissions. The linked changelog and static release checks passed (3 commands)."
@@ -21,4 +26,5 @@ tests[3]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   "npm run identity:check",project,codex-agent,"2026-12-14T09:44:20.800Z",local_mutation,fix/restore-published-sections-1214
 docs[1]{path,scope}:
   CHANGELOG.md,project
+close_reason: "Delivered by #64 \"Restore published changelog sections lost in the v2026.12.11 regeneration\" (merged as 6c19cd1). Checks successful at the PR head 1a06cf0: CodeQL, codeql, test (22), test (26)."
 body: ""
