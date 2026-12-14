@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 2026.12.15 - 2026-12-15
 
 ### Other
 
 - Restore published changelog corrections ([reduce-restore-published-sections-1214](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/chores/reduce-restore-published-sections-1214.toon))
+
+### Dependencies
+
+- Bump the dependencies group with 3 updates ([#68](https://github.com/unbraind/pm-reduce/pull/68))
 
 ## 2026.12.14 - 2026-12-14
 
