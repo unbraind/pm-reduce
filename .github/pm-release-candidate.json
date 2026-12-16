@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "repository": "unbraind/pm-reduce",
-  "baseSha": "7526fde64db5080a6a89add4273e3afa0f3ec9da",
-  "version": "2026.12.15",
-  "runId": 49417491749,
+  "baseSha": "1fc066c7806e962d75c0135b18f134ad48303a11",
+  "version": "2026.12.16",
+  "runId": 49693108061,
   "runAttempt": 1,
   "configDigest": "ef9214e4575ce32b3c75f04daf02c2e9da87b443a8649f3f8e3fb2c1e4aec581"
 }
