@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.16 - 2026-12-16
+
+### Dependencies
+
+- Bump the pm-toolchain group with 2 updates ([#70](https://github.com/unbraind/pm-reduce/pull/70))
+- Bump eslint ([#71](https://github.com/unbraind/pm-reduce/pull/71))
+
 ## 2026.12.15 - 2026-12-15
 
 ### Other
