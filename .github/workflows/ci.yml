@@ -92,6 +92,8 @@ jobs:
 
       - name: Documentation privacy and identity gates
         if: steps.changes.outputs.code != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           npm run identity:check
           npm run changelog:check
