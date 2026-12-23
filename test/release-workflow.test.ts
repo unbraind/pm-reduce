@@ -8,7 +8,7 @@ import { isScalar, parseDocument } from 'yaml';
 
 /** Inputs and permissions the package deliberately passes to the shared transaction. */
 interface ReleaseCaller {
-  on: { schedule: { cron: string }[]; workflow_dispatch: { inputs: Record<string, { type: string; default: boolean }> } };
+  on: { schedule: { cron: string }[]; workflow_dispatch: { inputs: Record<string, { type: string; default?: boolean; required?: boolean }> } };
   permissions: Record<string, string>;
   jobs: { release: { uses: string; permissions: Record<string, string>; with: Record<string, string | boolean> } };
 }
@@ -134,6 +134,7 @@ test('caller grants the shared transaction permissions without workflow-level pr
 
 test('daily preparation and hourly reconciliation retain the canonical schedule and retirement opt-in', () => {
   assert.deepEqual(caller.on.schedule ?? [], [{"cron":"37 5 * * *"},{"cron":"41 * * * *"}]);
+  assert.deepEqual(caller.on.workflow_dispatch.inputs['publication-commit'], { description: 'Protected merge SHA supplied by automated tag continuation', type: 'string', required: false });
   assert.deepEqual(caller.on.workflow_dispatch.inputs['retire-unpublished'], { description: 'Retire only owned untouched unpublished intent', type: 'boolean', default: false });
   assert.equal(caller.jobs.release.with['reconcile-only'], "${{ (github.event_name == 'schedule' && github.event.schedule == '41 * * * *') || inputs.retire-unpublished == true }}");
   assert.equal(caller.jobs.release.with['retire-unpublished'], "${{ github.event_name == 'workflow_dispatch' && inputs.retire-unpublished == true }}");
@@ -158,7 +159,7 @@ test('package-owned approval and preparation inputs are preserved', () => {
   assert.deepEqual(caller.jobs.release.with, {
   "reconcile-only": "${{ (github.event_name == 'schedule' && github.event.schedule == '41 * * * *') || inputs.retire-unpublished == true }}",
   "retire-unpublished": "${{ github.event_name == 'workflow_dispatch' && inputs.retire-unpublished == true }}",
-  "release-enabled": "${{ github.ref == 'refs/heads/main' && vars.PM_RELEASE_APPROVED == 'true' }}",
+  "release-enabled": "${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && vars.PM_RELEASE_APPROVED == 'true' }}",
   "prepare-script": "release:prepare-runtimes",
   "node-version": "22.19.0"
 });
