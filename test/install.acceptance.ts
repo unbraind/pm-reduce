@@ -69,8 +69,9 @@ execute(manager, manager === 'npm' ? ['install', '--ignore-scripts', '--no-audit
           for(const [patch,expected] of [[{environment_digest:'f'.repeat(64)},'oracle_mismatch'],[{subset_digest:'f'.repeat(64)},'subset_mismatch'],[{actual_signature:'other'},'invalid_signature']] as const) assert.equal(JSON.parse(run(['reduce','record','packed-repro','--request',requested.data.result.identity,'--op',expected,'--revision',requested.revision,'--input','-','--json'],JSON.stringify({...verdict,...patch}),2)).refusal.code,expected);
         }
 
-        const recorded=JSON.parse(run(['reduce','record','packed-repro','--request',requested.data.result.identity,'--op',`record-${index}`,'--revision',requested.revision,'--input','-','--json'],JSON.stringify(verdict)));assert.equal(recorded.ok,true);
-        const replayed=JSON.parse(run(['reduce','record','packed-repro','--request',requested.data.result.identity,'--op',`record-${index}`,'--revision',requested.revision,'--input','-','--json'],JSON.stringify(verdict)));assert.equal(replayed.replayed,true);
+        const record=()=>JSON.parse(run(['reduce','record','packed-repro','--request',requested.data.result.identity,'--op',`record-${index}`,'--revision',requested.revision,'--input','-','--json'],JSON.stringify(verdict)));
+        const recorded=record();assert.equal(recorded.ok,true);
+        const replayed=record();assert.equal(replayed.replayed,true);
         next=JSON.parse(run(['reduce','next','packed-repro','--json']));
       }
       assert.equal(JSON.parse(run(['reduce','certificate','packed-repro','--json'])).data.certificate.qualification,'one_minimal_under_recorded_oracle');
