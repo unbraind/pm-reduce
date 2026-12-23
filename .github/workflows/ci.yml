@@ -101,10 +101,16 @@ jobs:
 
       - name: Quick engines floor build and tests
         if: steps.changes.outputs.code == 'true' && matrix.node-version == 22
+        env:
+          # Release tests read public pm-ops tags; anonymous API calls share a small hourly limit.
+          GH_TOKEN: ${{ github.token }}
         run: npm test
 
       - name: Quick npm release gate
         if: steps.changes.outputs.code == 'true' && matrix.node-version == 26
+        env:
+          # Release tests read public pm-ops tags; anonymous API calls share a small hourly limit.
+          GH_TOKEN: ${{ github.token }}
         run: npm run release:check
 
       # test:install already proves Bun project installs and bunx CLI/extension use.

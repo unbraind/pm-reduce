@@ -35,6 +35,18 @@ test('Dependabot can replace the workflow SHA and canonical tag comment together
   assert.ok(config.updates.some(update => update['package-ecosystem'] === 'github-actions' && update.directory === '/'));
 });
 
+test('every CI step that inspects the release caller authenticates its tag lookup', () => {
+  const steps = ['ci.yml', 'ci-deep.yml'].flatMap(file => {
+    const workflow = parseDocument(readFileSync(`.github/workflows/${file}`, 'utf8'), { uniqueKeys: true }).toJS() as {
+      permissions: Record<string, string>; jobs: Record<string, { steps: { run?: string; env?: Record<string, string> }[] }>;
+    };
+    assert.deepEqual(workflow.permissions, { contents: 'read' }, `${file} keeps a read-only token`);
+    return Object.values(workflow.jobs).flatMap(job => job.steps).filter(step => /\bnpm test\b|\brelease:check\b/u.test(step.run ?? ''));
+  });
+  assert.equal(steps.length, 3);
+  for (const step of steps) assert.equal(step.env?.GH_TOKEN, '${{ github.token }}', step.run);
+});
+
 /** Accept only a verified canonical caller at or after the occupied-candidate fix. */
 function verifyRecoveryCaller(source: string, minimumDate: string, resolveTag: (tag: string) => Readonly<Record<string, string>>): void {
   const result = inspectReleaseCaller(source, tag => {

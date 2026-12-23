@@ -1,0 +1,23 @@
+id: reduce-ci-token
+title: Authenticate the release tag lookup in CI
+description: "The release workflow test reads pm-ops tags through the GitHub API. CI passed no token, and the shared anonymous limit made the 2026.12.23 release fail at random with unverified-offline."
+type: Task
+status: closed
+priority: 2
+tags: []
+created_at: "2026-12-23T07:54:17.014Z"
+updated_at: "2026-12-23T09:04:26.757Z"
+closed_at: "2026-12-23T09:04:26.732Z"
+completed_at: "2026-12-23T09:04:26.732Z"
+author: claude-orchestrator
+acceptance_criteria: "The npm test and release:check steps in ci.yml and ci-deep.yml pass the read-only workflow token, and a test requires it. The packed install test records and replays through one helper, so jscpd 5.4.4 reports no duplicate."
+resolution: Set GH_TOKEN on the three test and release gate steps and require it in a contract test.
+expected_result: Release tests no longer depend on the shared anonymous API limit.
+actual_result: "16 workflow tests pass, and the duplication gate reports no clone."
+files[4]{path,scope}:
+  .github/workflows/ci-deep.yml,project
+  .github/workflows/ci.yml,project
+  test/install.acceptance.ts,project
+  test/release-workflow.test.ts,project
+close_reason: "CI passes the read-only workflow token to every step that inspects the release caller, and the packed install test records through one helper."
+body: ""

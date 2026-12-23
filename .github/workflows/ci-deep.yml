@@ -65,6 +65,9 @@ jobs:
         run: npm ci
 
       - name: Full release gate
+        env:
+          # Release tests read public pm-ops tags; anonymous API calls share a small hourly limit.
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           if [[ "${{ matrix.package-manager }}" == npm ]]; then
