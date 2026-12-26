@@ -2,12 +2,18 @@ id: reduce-pm-reduce-identity-unbrained
 title: Use the unbrained commit identity
 description: "Apply the 2026-11-19 owner decision to tracked fixtures, documentation, and PM history. Verify identity mapping and package gates."
 type: Chore
-status: open
+status: closed
 priority: 2
 tags: []
 created_at: "2026-11-19T11:34:06.695Z"
-updated_at: "2026-11-19T11:54:59.974Z"
+updated_at: "2026-12-26T01:32:24.641Z"
+closed_at: "2026-12-26T01:32:24.534Z"
+completed_at: "2026-11-19T14:27:31.000Z"
 author: codex-sol
+release: v2026.11.19
+resolution: "The owner-approved name was applied to commit attribution, and the package recorded its identity checks."
+expected_result: The acceptance criteria of this item are met on main.
+actual_result: "Checked on main on 2026-12-23: .mailmap:1; .agents/pm/chores/reduce-pm-reduce-identity-unbrained.toon"
 comments[2]{created_at,author,text}:
   "2026-11-19T11:34:18.799Z",codex-sol,The owner selected unbrained as the fleet commit name and retained the existing noreply address. Verify package checks and reseal affected PM histories.
   "2026-11-19T11:54:55.934Z",codex-sol,"Local tests, typecheck, tracker health, and changelog checks completed. History redaction verified for 0 items with zero hash mismatches. Historical Git attribution matched per commit after mapping 1 approved-address records to the fleet name."
@@ -18,4 +24,5 @@ tests[3]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,
   npm run typecheck,project,600,codex-sol,"2026-11-19T11:52:41.884Z",local_mutation,chore/commit-identity-unbrained
   node --test --test-concurrency=2 test/corpus-privacy.test.ts test/privacy-gates.test.ts test/privacy.test.ts,project,600,codex-sol,"2026-11-19T11:53:26.253Z",local_mutation,chore/commit-identity-unbrained
   "npm run identity:check",project,600,codex-sol,"2026-11-19T11:54:17.375Z",local_mutation,chore/commit-identity-unbrained
+close_reason: "The owner-approved name was applied to commit attribution, and the package recorded its identity checks."
 body: ""

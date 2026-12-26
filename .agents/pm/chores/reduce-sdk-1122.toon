@@ -2,13 +2,19 @@ id: reduce-sdk-1122
 title: Adopt pm-cli 2026.11.24 host-aligned SDK behaviour
 description: "Adopt the current pm-cli host dispatch contract in this package. Companion item: pm-cli-website-spus. The open producer-continuation gap stays on reduce-sdk-transport; this chore does not invent a native cursor binding."
 type: Chore
-status: in_progress
+status: closed
 priority: 2
 tags: []
 created_at: "2026-11-24T02:17:23.717Z"
-updated_at: "2026-11-24T07:01:33.408Z"
+updated_at: "2026-12-26T01:32:41.818Z"
+closed_at: "2026-12-26T01:32:41.731Z"
+completed_at: "2026-11-24T08:49:00.000Z"
 author: codex-agent
 acceptance_criteria: "Dev toolchain pins match npm latest for @unbrained/pm-cli, pm-changelog and pm-ops.; Native harness dispatch expects read_output_cursor_invalid for a package cursor on the native transport, and package --cursor still resumes.; A tiny global outputBudget is host output_budget_exceeded, while package --budget still returns output_budget.; Direct command invocation still refuses the old native-transport paths with invalid_input or output_budget.; Every changelog entry point passes --dependency-updates, and a test fails if one drops it.; Typecheck, lint, tests, coverage, identity and changelog:check pass at unchanged thresholds."
+release: v2026.11.24
+resolution: "Duplicate of the entry for this item, which the changelog already lists. Host transport refusals and package cursor and budget behavior were covered, and both full release gates retained published dependency notes."
+expected_result: The acceptance criteria of this item are met on main.
+actual_result: "Checked on main on 2026-12-23: test/contracts.test.ts:73; test/release-workflow.test.ts:153; .agents/pm/chores/reduce-sdk-1122.toon"
 comments[4]{created_at,author,text}:
   "2026-11-24T05:41:41.472Z",codex-agent,"Resumed the inherited dependency commit and contract changes. Refresh the pins against npm latest, verify host and direct-call behavior, then run the npm and Bun gates."
   "2026-11-24T05:46:14.520Z",codex-agent,"Reproduced pm-cli#1775 on the exact 2026.11.24 pin with the public SDK. In JavaScript, import scanMutationSecrets from the SDK and call it on JSON.stringify({title: [\"api\", \"key\"].join(\"_\") + \": $\" + \"{API_KEY}\", updated: \"2026-11-23T00:00:00.000Z\"}). It reports rule credential_key_assignment at path $ for a reference-only title; expected an empty array. This is an upstream scanner reproduction; package tests and fixture guarantees are preserved."
@@ -25,4 +31,5 @@ tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,
 docs[2]{path,scope,note}:
   CHANGELOG.md,project,Regenerated release history retaining published dependency bullets
   README.md,project,Package cursor and budget stay off the native producer transport
+close_reason: "Duplicate of the entry for this item, which the changelog already lists. Host transport refusals and package cursor and budget behavior were covered, and both full release gates retained published dependency notes."
 body: ""
