@@ -2,10 +2,19 @@
 
 ## Unreleased
 
+### Security
+
+- Resolve the glob dev dependency audit advisory ([reduce-dev-glob-audit](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/chores/reduce-dev-glob-audit.toon)) (recorded late, declared release v2026.12.13)
+
+### Other
+
+- Adopt the released reusable Daily Release caller ([reduce-pm-reduce-release-caller-rollout](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/tasks/reduce-pm-reduce-release-caller-rollout.toon)) (recorded late, declared release v2026.11.06)
+- Use the unbrained commit identity ([reduce-pm-reduce-identity-unbrained](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/chores/reduce-pm-reduce-identity-unbrained.toon)) (recorded late, declared release v2026.11.19)
+
 ### Dependencies
 
+- Bump pm-changelog from 2026.12.21 to 2026.12.25 and @unbrained/pm-cli from 2026.12.20 to 2026.12.25 and pm-ops from 2026.12.23 to 2026.12.25 in the pm-toolchain group ([#96](https://github.com/unbraind/pm-reduce/pull/96))
 - Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml ([#95](https://github.com/unbraind/pm-reduce/pull/95))
-- Bump pm-changelog
 
 ## 2026.12.25 - 2026-12-25
 
