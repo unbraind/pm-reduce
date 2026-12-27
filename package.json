@@ -24,6 +24,7 @@
     "docs/real-data-receipt.json"
   ],
   "scripts": {
+    "prepare": "node scripts/prepare-merge-driver.ts",
     "build": "tsc",
     "build:test": "tsc -p tsconfig.test.json",
     "test": "npm run build && npm run build:test && node --test --test-concurrency=2 test/*.test.ts",
@@ -75,7 +76,7 @@
     "istanbul-reports": "^3.2.0",
     "jscpd": "5.4.4",
     "pm-changelog": "2026.12.25",
-    "pm-ops": "2026.12.25",
+    "pm-ops": "2026.12.27",
     "typescript": "7.1.2",
     "yaml": "2.9.1"
   },
