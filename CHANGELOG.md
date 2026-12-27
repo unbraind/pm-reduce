@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- reduce packet returns as many observations as fit the token budget ([reduce-packet-fits-budget](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/features/reduce-packet-fits-budget.toon))
+
 ## 2026.12.26 - 2026-12-26
 
 ### Security
