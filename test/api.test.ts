@@ -2,7 +2,7 @@ import { testTimeout } from './support/time.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PmClient } from '@unbrained/pm-cli/sdk/core';
-import { createReduction, readReduction, nextReductionTrial, requestReductionTrial, recordReductionOutcome, reductionCertificate, reductionPacket, digest, createDirectoryHost, canonical } from '../dist/index.js';
+import { createReduction, readReduction, nextReductionTrial, requestReductionTrial, recordReductionOutcome, reductionCertificate, reductionPacket, digest, createDirectoryHost, canonical, envelope, fitEnvelope, type ReductionRefusal } from '../dist/index.js';
 import type { Host } from '../dist/index.js';
 import { fixture, definition, source, reserve, runTrial, outcome, hasCode, historyEvents } from './helpers.ts';
 import { spawnSync } from 'node:child_process';
@@ -75,4 +75,20 @@ test('budget exhaustion retains exact remaining obligations and no extra reserva
   const before = await historyEvents(pmRoot); const next = await nextReductionTrial(host, { id }); assert.equal(next.status, 'trial_budget_exhausted');
   await assert.rejects(requestReductionTrial(host, { id, op: 'extra', revision: next.revision, proposal: digest('anything') }), hasCode('trial_budget_exhausted'));
   assert.deepEqual((await reductionCertificate(host, { id })).certificate.missing_deletions, ['a0']); assert.equal(await historyEvents(pmRoot), before);
+});
+
+test('a packet page shrinks to the token budget and its cursor walks every observation once', async t => {
+  const { host, id } = await fixture(t, true, definition(8));
+  for (let index = 0; ; index++) { const next = await nextReductionTrial(host, { id }); if (!next.candidate) break; await runTrial(host, id, `${index}`, ids => ids.includes('a2') ? 'target_fail' : 'pass'); }
+  const all = await reductionPacket(host, { id, limit: 100, budget: 8192 }); assert.ok(all.rows.length > 3); assert.equal(all.next_cursor, null);
+  let one = 0; await assert.rejects(reductionPacket(host, { id, limit: 100, budget: 1 }), (error: ReductionRefusal) => { one = Number(error.details.minimum_usable_budget); return error.code === 'output_budget'; }); assert.ok(one > 0, 'the refusal names what one row needs');
+  assert.equal((await reductionPacket(host, { id, limit: 100, budget: one })).returned, 1);
+  const whole = fitEnvelope(host, envelope(all), 8192).output_fit.estimated_tokens; const budget = Math.floor((one + whole) / 2); assert.ok(budget < whole);
+  const seen: unknown[] = []; let cursor: string | undefined; let pages = 0;
+  do {
+    const page = await reductionPacket(host, { id, limit: 100, budget, ...(cursor ? { cursor } : {}) }); assert.equal(page.offset, seen.length); assert.equal(page.returned, page.rows.length); assert.equal(page.omitted, all.rows.length - page.rows.length);
+    seen.push(...page.rows); cursor = page.next_cursor ?? undefined; pages++; assert.ok(page.rows.length > 0 && pages <= all.rows.length);
+  } while (cursor);
+  assert.ok(pages > 1); assert.deepEqual(seen, all.rows);
+  await assert.rejects(reductionPacket({ ...host, fitOutputEnvelope: () => { throw new Error('broken fitter'); } }, { id, limit: 100, budget: 1600 }), hasCode('output_unavailable'));
 });
