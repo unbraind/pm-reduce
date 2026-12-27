@@ -143,7 +143,19 @@ export type ReductionPacket = ReductionPacketData;
 /** Bounded resume context with explicit unknowns, total counts and revision-bound journal pagination. */
 export async function reductionPacket(host: Host, raw: PacketInput): Promise<ReductionPacket> {
   const input = parse(PacketInputSchema, raw); const owner = await readReduction(host, input.id); const state = owner.state; const offset = cursorOffset(input.cursor, owner, input.limit); const certificate = validateReductionCertificate(state);
-  const rows = state.observations.slice(offset, offset + input.limit).map(row => ({ observation_id: row.observation_id, request_id: row.request_id, result: row.result, subset_digest: row.subset_digest, reason: row.reason, evidence: row.evidence }));
-  const returned = rows.length; const omitted = state.observations.length - returned;
-  return finish(host, { owner_id: owner.id, revision: owner.revision, algorithm_version: state.algorithm_version, composition: state.definition.composition, original_digest: state.definition.original_digest, oracle: state.definition.oracle, last_operation: state.replay_receipts.at(-1)!, best_subset: certificate.best_subset, qualification: certificate.qualification, missing_deletions: certificate.missing_deletions, witness_digest: certificate.witness_digest, oracle_digest: certificate.oracle_digest, outstanding: state.requests.find(row => row.state === 'pending') ?? null, trial_budget: state.trial_budget, total_observations: state.observations.length, total_operations: state.replay_receipts.length, source_freshness: 'unknown' as const, rows, offset, returned, omitted, next_cursor: offset + returned < state.observations.length ? cursorFor(owner, input.limit, offset + returned) : null, limitations: certificate.limitations }, input.budget);
+  /** Build the packet with the first `size` observations after the cursor. */
+  const page = (size: number) => {
+    const rows = state.observations.slice(offset, offset + size).map(row => ({ observation_id: row.observation_id, request_id: row.request_id, result: row.result, subset_digest: row.subset_digest, reason: row.reason, evidence: row.evidence }));
+    const returned = rows.length; const omitted = state.observations.length - returned;
+    return { owner_id: owner.id, revision: owner.revision, algorithm_version: state.algorithm_version, composition: state.definition.composition, original_digest: state.definition.original_digest, oracle: state.definition.oracle, last_operation: state.replay_receipts.at(-1)!, best_subset: certificate.best_subset, qualification: certificate.qualification, missing_deletions: certificate.missing_deletions, witness_digest: certificate.witness_digest, oracle_digest: certificate.oracle_digest, outstanding: state.requests.find(row => row.state === 'pending') ?? null, trial_budget: state.trial_budget, total_observations: state.observations.length, total_operations: state.replay_receipts.length, source_freshness: 'unknown' as const, rows, offset, returned, omitted, next_cursor: offset + returned < state.observations.length ? cursorFor(owner, input.limit, offset + returned) : null, limitations: certificate.limitations };
+  };
+  /** Tell whether the complete envelope with this page fits, without hiding any other failure. */
+  const fits = (size: number) => { try { finish(host, page(size), input.budget); return true; } catch (error) { if (error instanceof ReductionRefusal && error.code === 'output_budget') return false; throw error; } };
+  let size = Math.max(1, Math.min(input.limit, state.observations.length - offset));
+  if (size > 1 && !fits(size)) {
+    let low = 1; let high = size - 1;
+    while (low < high) { const middle = Math.ceil((low + high) / 2); if (fits(middle)) low = middle; else high = middle - 1; }
+    size = low;
+  }
+  return finish(host, page(size), input.budget);
 }
