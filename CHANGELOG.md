@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.28 - 2026-12-28
+
+### Other
+
+- Merge tracker files of parallel branches without conflicts ([reduce-merge-drivers](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/chores/reduce-merge-drivers.toon))
+
 ## 2026.12.27 - 2026-12-27
 
 ### Added
