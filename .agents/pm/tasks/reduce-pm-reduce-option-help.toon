@@ -1,0 +1,24 @@
+id: reduce-pm-reduce-option-help
+title: Explain every option of pm-reduce in its help
+description: "The help described an option by its own name and one example, the needed ones were not marked, and a refusal did not say which one was missing."
+type: Task
+status: closed
+priority: 2
+tags[2]: agent-ux,help
+created_at: "2026-12-28T09:55:30.926Z"
+updated_at: "2026-12-28T09:56:10.232Z"
+closed_at: "2026-12-28T09:56:08.608Z"
+completed_at: "2026-12-28T09:56:08.608Z"
+author: claude-orchestrator
+estimated_minutes: 40
+acceptance_criteria: Every option and argument has an explanation; pm knows which options a command needs and names a missing one; an empty value is refused with the name of its option; a test keeps this
+resolution: A table explains each option and argument; needed options are declared to pm; refusals name their option
+expected_result: An agent can call each command from its help alone
+actual_result: The new help test and the command suites pass; tried with the packed package in a new project
+files[2]{path,scope,note}:
+  src/commands.ts,project,explanations and needed options
+  test/help.test.ts,project,keeps every option explained
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test test/help.test.ts,project,codex-agent,"2026-12-28T09:56:07.284Z",local_mutation,fix/option-help
+close_reason: Every option is explained in the help
+body: "Found in a sweep of all packages in a sample project. The same in pm-glossary, pm-reduce, pm-screen and pm-evidence."

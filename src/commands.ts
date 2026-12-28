@@ -8,8 +8,8 @@ import type { Host } from './host.ts';
 import { insist, refusal, ReductionRefusal } from './errors.ts';
 import { envelope, fitEnvelope, refusalEnvelope, renderOutput } from './output.ts';
 import type { Data } from './output.ts';
-/** Refuse empty or repeated guard values at the CLI boundary. */
-function scalar(value: unknown): string { insist(typeof value === 'string' && value.trim().length > 0, 'invalid_input', 'A required scalar option is missing'); return value; }
+/** Read one scalar option without accepting empty or repeated values; a refusal names it. */
+function scalar(value: unknown, name: string): string { insist(typeof value === 'string' && value.trim().length > 0, 'invalid_input', `${name} needs one value that is not empty`, 'Run the command with --help to see its options'); return value; }
 /** Strict positive numeric flag decoder. */
 function integer(value: unknown, fallback: number): number {
   if (value === undefined) return fallback;
@@ -17,7 +17,7 @@ function integer(value: unknown, fallback: number): number {
 }
 /** Bounded fatal UTF-8 ingestion; structured data is never executed or read from an arbitrary file. */
 export async function inputJson(value: unknown, source: AsyncIterable<Uint8Array> = process.stdin): Promise<Record<string, unknown>> {
-  let text = scalar(value);
+  let text = scalar(value, '--input');
   if (text === '-') {
     const chunks: Buffer[] = []; let bytes = 0;
     for await (const chunk of source) { const data = Buffer.from(chunk); bytes += data.length; insist(bytes <= 262144, 'invalid_input', 'Input exceeds 256 KiB'); chunks.push(data); }
@@ -45,22 +45,38 @@ export async function runCommand(command: string, ctx: CommandHandlerContext): P
     insist(command === 'packet' || (ctx.global.outputCursor === undefined && ctx.global.outputLimit === undefined), 'invalid_input', 'Pagination applies only to reduce packet');
     insist(flags.cursor === undefined || ctx.global.outputCursor === undefined, 'invalid_input', 'Choose one continuation transport', 'Use package --cursor');
     insist(flags.limit === undefined || ctx.global.outputLimit === undefined, 'invalid_input', 'Choose one limit transport');
-    const id = await host.normalizeId!(command === 'create' ? scalar(flags.id) : scalar(ctx.args[0])); let data: Data;
+    const id = await host.normalizeId!(command === 'create' ? scalar(flags.id, '--id') : scalar(ctx.args[0], 'The reduction id')); let data: Data;
     if (command === 'create' || command === 'record') {
       const raw = await inputJson(flags.input); insist(!Object.keys(raw).some(key => ['id', 'op', 'revision', 'budget', 'request'].includes(key)), 'invalid_input', 'Use explicit identity and guard flags');
-      const op = scalar(flags.op);
+      const op = scalar(flags.op, '--op');
       if (command === 'create') data = await createReduction(host, parse(CreateReductionInputSchema, { ...raw, id, op, budget }));
-      else data = await recordReductionOutcome(host, parse(RecordOutcomeInputSchema, { outcome: raw, id, op, revision: scalar(flags.revision), request: scalar(flags.request), budget }));
-    } else if (command === 'request') data = await requestReductionTrial(host, { id, op: scalar(flags.op), revision: scalar(flags.revision), proposal: scalar(flags.proposal), budget });
+      else data = await recordReductionOutcome(host, parse(RecordOutcomeInputSchema, { outcome: raw, id, op, revision: scalar(flags.revision, '--revision'), request: scalar(flags.request, '--request'), budget }));
+    } else if (command === 'request') data = await requestReductionTrial(host, { id, op: scalar(flags.op, '--op'), revision: scalar(flags.revision, '--revision'), proposal: scalar(flags.proposal, '--proposal'), budget });
     else if (command === 'next') data = await nextReductionTrial(host, { id, budget });
     else if (command === 'certificate') data = await reductionCertificate(host, { id, budget });
-    else { insist(command === 'packet', 'invalid_input', 'Unknown reduce command'); data = await reductionPacket(host, { id, budget, limit: integer(ctx.global.outputLimit ?? flags.limit, 20), cursor: flags.cursor === undefined ? ctx.global.outputCursor : scalar(flags.cursor) }); }
+    else { insist(command === 'packet', 'invalid_input', 'Unknown reduce command'); data = await reductionPacket(host, { id, budget, limit: integer(ctx.global.outputLimit ?? flags.limit, 20), cursor: flags.cursor === undefined ? ctx.global.outputCursor : scalar(flags.cursor, '--cursor') }); }
     return fitEnvelope(host, envelope(data), budget);
   } catch (error) {
     const value = refusalEnvelope(refusal(error));
     try { return fitEnvelope({ fitOutputEnvelope: ctx.sdk?.fitOutputEnvelope }, value, 1600); } catch { return refusalEnvelope(new ReductionRefusal('outcome_unknown', 'Host refusal fitting failed', 'Reconcile the original operation key on a conforming host')); }
   }
 }
+/** What each option means. A name that ends in "?" in the list of a command marks an option that it can go without. */
+const OPTIONS = {
+  id: 'Id of the new reduction',
+  op: 'Your name for this write; the same name with the same input is written once, so a retry is safe',
+  revision: 'Revision from your last read of the reduction; a newer one refuses the write',
+  proposal: 'Digest of the subset that "reduce next" proposed',
+  request: 'Id of the reserved trial that this outcome belongs to',
+  limit: 'Most trials of a page, 1 to 100, default 20',
+  cursor: 'Where the next page starts, from the page before',
+  budget: 'Most tokens of the answer, up to 8192, default 1600',
+} as const;
+/** The JSON that --input takes, by command. */
+const INPUTS: Readonly<Record<string, string>> = {
+  create: 'title, definition {atoms, composition, original_digest, oracle, max_trials}; optional related',
+  record: 'result (target_fail, pass or unresolved), completed, actual_signature, reason, evidence_ref, observed_at, recorder and the digests of the trial',
+};
 /** Contribute schema and command contracts without durable activation side effects. */
 export function register(api: ExtensionApi): void {
   api.registerItemTypes([{ name: 'Reduction', folder: 'reductions', description: 'Durable ordered-subset failure reduction' }]);
@@ -71,11 +87,15 @@ export function register(api: ExtensionApi): void {
     ['request', ['id'], ['proposal', 'revision', 'op'], 'Reserve one exact trial before external execution', 'pm reduce request repro --proposal <digest> --revision <hash> --op trial'],
     ['record', ['id'], ['request', 'input', 'revision', 'op'], 'Retain an exact externally observed oracle outcome', 'pm reduce record repro --request trial-1 --revision <hash> --op observed --input -'],
     ['certificate', ['id'], [], 'Check qualified single-deletion minimality', 'pm reduce certificate repro'],
-    ['packet', ['id'], ['limit', 'cursor'], 'Read bounded resumable trial context', 'pm reduce packet repro --limit 10'],
+    ['packet', ['id'], ['limit?', 'cursor?'], 'Read bounded resumable trial context', 'pm reduce packet repro --limit 10'],
   ] as const;
   for (const format of ['json', 'toon'] as const) api.registerRenderer(format, ctx => renderOutput(ctx.result, format).trimEnd(), { commands: definitions.map(([name]) => `reduce ${name}`) });
   for (const [name, args, names, description, example] of definitions) {
-    const flags: FlagDefinition[] = [...names, 'budget'].map(flag => ({ long: `--${flag}`, value_type: 'string', value_name: flag, description: `${flag}; ${example}` }));
-    api.registerCommand(defineCommand({ ...(['next', 'certificate', 'packet'].includes(name) ? { read_output: { row_keys: [] } } : {}), name: `reduce ${name}`, description, intent: 'Retain exact reduction trials and qualified evidence across context resets', arguments: args.map(arg => ({ name: arg, required: true, description: 'Authorized reduction owner' })), flags, examples: [example], run: ctx => runCommand(name, ctx) }));
+    const flags: FlagDefinition[] = [...names, 'budget?'].map(entry => {
+      const flag = entry.replace('?', ''), required = flag === entry;
+      const description = flag === 'input' ? `JSON object with ${INPUTS[name]}; "-" reads it from stdin` : OPTIONS[flag as keyof typeof OPTIONS];
+      return { long: `--${flag}`, value_type: 'string', value_name: flag, required, description };
+    });
+    api.registerCommand(defineCommand({ ...(['next', 'certificate', 'packet'].includes(name) ? { read_output: { row_keys: [] } } : {}), name: `reduce ${name}`, description, intent: 'Retain exact reduction trials and qualified evidence across context resets', arguments: args.map(arg => ({ name: arg, required: true, description: 'Id of a reduction; pm list-all --type Reduction shows them' })), flags, examples: [example], run: ctx => runCommand(name, ctx) }));
   }
 }

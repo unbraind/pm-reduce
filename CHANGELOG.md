@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Explain every option of pm-reduce in its help ([reduce-pm-reduce-option-help](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/tasks/reduce-pm-reduce-option-help.toon))
+
 ## 2026.12.28 - 2026-12-28
 
 ### Other
