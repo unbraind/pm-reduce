@@ -75,7 +75,8 @@ test('native harness contracts dispatch all six commands and scoped renderers th
   await assert.rejects(run('packet', undefined, { cursor: page.next_cursor }, { outputCursor: page.next_cursor }), hostCursorRefusal);
   await assert.rejects(run('next', undefined, {}, { outputCursor: 'x' }), hostCursorRefusal);
   await assert.rejects(run('packet', undefined, {}, { outputSession: 'x' }), { code: 'invalid_read_output_session', exitCode: 2 });
-  await assert.rejects(run('record', undefined, { op: 'bad', revision: [], input: '{}' }), { code: 'extension_flag_value_invalid', exitCode: 2 });
+  await assert.rejects(run('record', undefined, { op: 'bad', revision: [], request: 'trial-1', input: '{}' }), { code: 'extension_flag_value_invalid', exitCode: 2 });
+  await assert.rejects(run('record', undefined, { op: 'bad', revision: 'x', input: '{}' }), { code: 'missing_required_option', exitCode: 2 });
   await assert.rejects(run('packet', undefined, {}, { outputBudget: '1' }), (error: unknown) => {
     assert.ok(hasCode('output_budget_exceeded')(error));
     assert.ok(error instanceof Error && 'exitCode' in error && 'context' in error);
@@ -108,7 +109,7 @@ test('native harness contracts dispatch all six commands and scoped renderers th
     ['packet', { limit: '1' }, { outputLimit: '1' }], ['packet', { budget: '1600' }, { outputBudget: '1600' }],
     ['packet', { limit: '1.5' }, {}], ['packet', { limit: '101' }, {}],
     ['packet', {}, { outputInclude: 'id' }], ['packet', {}, { outputRowContract: 'x' }], ['next', {}, { outputLimit: '1' }],
-    ['create', { id: 'corpus-bad', op: 'bad', input: '{"id":"overridden"}' }, {}], ['request', { op: 'bad', proposal: '' }, {}],
+    ['create', { id: 'corpus-bad', op: 'bad', input: '{"id":"overridden"}' }, {}], ['request', { op: 'bad', revision: 'x', proposal: '' }, {}],
   ] as const) { const result = await run(command, undefined, options, global); assert.equal(result.ok, false); assert.equal(result.refusal?.code, 'invalid_input'); }
   assert.equal((await run('packet', undefined, { budget: '1' })).refusal?.code, 'output_budget');
   assert.equal((await run('packet', undefined, {}, { outputBudget: 'unbounded', outputLimit: '1' })).ok, true); assert.equal((await run('packet', undefined, { budget: '1600' })).ok, true);
