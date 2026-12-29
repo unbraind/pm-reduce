@@ -18,45 +18,25 @@ import { analyzeDocstringCoverage } from "pm-ops/docstrings";
 
 import { commandRoot, isMainInvocation } from "./main-invocation.ts";
 
-/** Process and stream boundaries accepted by the docstring gate. */
-export interface DocstringGateOptions {
-  /** Repository root to analyze; defaults to this package. */
-  readonly root?: string;
-  /** Success logger used by the CLI and the suite. */
-  readonly log?: (message: string) => void;
-  /** Failure logger used by the CLI and the suite. */
-  readonly error?: (message: string) => void;
-  /** Exit boundary; injectable so the suite can assert the failure path. */
-  readonly exit?: (code: number) => void;
-}
-
-/**
- * Analyze one repository and enforce the package documentation contract.
- *
- * A violation fails the gate with one line per finding so the author can fix
- * the docstrings without reading analyzer internals; a clean tree prints the
- * scan size as the only success line.
- *
- * @param options - Optional repository root plus injectable loggers and exit.
- */
-export function runDocstringGate(options: DocstringGateOptions = {}): void {
-  const root = options.root ?? process.cwd();
+/** Analyze the selected repository and print any undocumented declarations. */
+function runDocstringGate(root: string): void {
   const report = analyzeDocstringCoverage({ root });
   if (report.violations.length > 0) {
     const findings = report.violations
       .map(violation => `${violation.file}:${violation.line} ${violation.symbol} — ${violation.reason}`)
       .join("\n");
-    (options.error ?? console.error)(
+    console.error(
       `docstring-gate: ${report.violations.length} violation(s) across ${report.files_scanned} file(s):\n${findings}`,
     );
-    return (options.exit ?? process.exit)(1);
+    process.exitCode = 1;
+    return;
   }
-  (options.log ?? console.log)(
+  console.log(
     `docstring-gate: ${report.files_scanned} file(s), ${report.declarations_checked} declaration(s) documented.`,
   );
 }
 
 if (isMainInvocation(process.argv, import.meta.url)) {
   const root = commandRoot(process.argv[2]);
-  if (root !== undefined) runDocstringGate({ root });
+  if (root !== undefined) runDocstringGate(root);
 }

@@ -1,0 +1,35 @@
+id: reduce-release-script-coverage
+title: Cover the release scripts in the coverage gate
+description: "Measure every release script and exercise the real launchers, including subprocesses, at the existing coverage thresholds."
+type: Task
+status: open
+priority: 2
+tags: []
+created_at: "2026-12-29T23:03:11.382Z"
+updated_at: "2026-12-29T23:28:38.413Z"
+author: codex-agent
+comments[3]{created_at,author,text}:
+  "2026-12-29T23:03:45.672Z",codex-agent,"The gate instruments emitted runtime modules only. Following the sibling packages, use a preload inherited by child processes and discover release scripts recursively. Prove the runner exclusion and missing-file refusal with a disposable package."
+  "2026-12-29T23:20:47.763Z",codex-agent,The seven script tests fail against the original coverage scope. Reverting only the attestation launcher also fails the test because an unattested publish in the requested fixture repository exits zero. Running before and after timing with the existing quick CI depth.
+  "2026-12-29T23:28:35.858Z",codex-agent,"Quick CI coverage passed 104 tests before and 111 after, with wall times 346.40 s and 113.37 s on a shared host. The fixed gate measured nine runtime files and twelve release scripts at 100 percent in all four dimensions. All 19 PM-linked targeted tests passed. Typecheck, build, lint, docstrings, and zero-duplication checks passed. Removed unused docstring injection branches and the attestation dispatch return. The runner is the only exclusion."
+files[15]{path,scope}:
+  package.json,project
+  scripts/coverage-gate.ts,project
+  scripts/docstring-gate.ts,project
+  scripts/duplication-gate.ts,project
+  scripts/environment.ts,project
+  scripts/identity-gate.ts,project
+  scripts/inventory.ts,project
+  scripts/lint.ts,project
+  scripts/main-invocation.ts,project
+  scripts/pack-gate.ts,project
+  scripts/prepare-merge-driver.ts,project
+  scripts/process-tools.ts,project
+  scripts/tracker-health.ts,project
+  scripts/verify-release-publish-attestation.ts,project
+  test/script-gates.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/script-gates.test.ts test/gate-tools.test.ts test/privacy-gates.test.ts test/workflow.test.ts,project,codex-agent,"2026-12-29T23:11:00.902Z",local_mutation,test/cover-release-scripts
+docs[1]{path,scope}:
+  README.md,project
+body: ""
