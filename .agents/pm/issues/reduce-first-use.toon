@@ -1,0 +1,36 @@
+id: reduce-first-use
+title: Make the first pm-reduce session work
+description: "Exercise the fresh npm and Bun setup and the trial lifecycle through CLI, SDK and MCP."
+type: Issue
+status: closed
+priority: 2
+tags: []
+created_at: "2026-12-30T02:17:55.030Z"
+updated_at: "2026-12-30T03:01:45.865Z"
+closed_at: "2026-12-30T03:01:44.087Z"
+completed_at: "2026-12-30T03:01:44.087Z"
+author: codex-agent
+resolution: The first session runs from an empty project; closed reductions take no writes; time stamps with an offset are accepted; missing ids say how to find the right one
+expected_result: The acceptance criteria hold
+actual_result: "Own run of all README blocks for users with the packed package: every command works"
+comments[5]{created_at,author,text}:
+  "2026-12-30T02:22:28.651Z",codex-agent,"On pm 2026.12.29 the bare registry install gives exit 3 and recommends npm:pm-reduce. The README has no runnable first trial. Tests reproduced fresh writes on built-in and custom terminal statuses, offset rejection, missing lookup commands, and output_unavailable for an MCP packet that needs paging."
+  "2026-12-30T02:26:09.910Z",codex-agent,"Focused tests show six regressions fail before the corresponding fixes and pass afterward. The final targeted command passed 18 tests across first use, corpus privacy, documentation and help. Published npm/Git and packed Bun/plain consumers reserved and recorded the first trial from the new walkthrough. The certificate stayed incomplete as expected."
+  "2026-12-30T02:26:13.397Z",codex-agent,"With pm 2026.12.29, two concurrent CLI reservations admitted one and refused the stale writer. A CLI-created reduction accepted SDK writes. German text with quotes and emoji and a custom active status worked. On a tracker with 1,000 added tasks, Node and Bun returned one of five observations with a continuation. MCP with args succeeded; putting the same ID in a named operand failed per the tracked host issue."
+  "2026-12-30T02:45:16.901Z",codex-agent,GitHub Node 26 quick release gate ran on the submitted commit and reported api.js lifecycle fallback branches uncovered. The other runtime and newly changed output and schema files passed their reported checks. Add an exact legacy-port exercise using the same real tracker and simplify the terminal probe.
+  "2026-12-30T02:46:58.248Z",codex-agent,"A real directory SDK port without schemaShowStatus now exercises both active and closed states. Removing only the terminal admission guard in a disposable copy failed both terminal cases with missing expected rejection. Restoring the guard passed all six focused regressions. The prior Node 26 coverage failure is at https://github.com/unbraind/pm-reduce/actions/runs/52663178680/job/162976326703."
+files[8]{path,scope}:
+  README.md,project
+  src/api.ts,project
+  src/commands.ts,project
+  src/errors.ts,project
+  src/host.ts,project
+  src/output.ts,project
+  src/schema.ts,project
+  test/first-use.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/first-use.test.ts,project,codex-agent,"2026-12-30T02:24:33.233Z",local_mutation,fix/first-use
+docs[1]{path,scope}:
+  README.md,project
+close_reason: Checked by the orchestrator with its own tests
+body: ""

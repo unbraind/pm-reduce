@@ -19,16 +19,32 @@ export type TrialProposal = TrialProposalData;
 export function assertCompletionCapacity(receipts: number, bytes: number): void {
   insist(receipts < REPLAY_RECEIPT_CAPACITY && bytes + 32768 <= 262144, 'capacity_exceeded', 'Reduction journal cannot retain this trial and its outcome', 'Create a successor owner; never prune replay identities');
 }
-/** Complete selected-owner read, never a workspace scan or settings migration. */
-export async function readReduction(host: Host, id: string): Promise<Snapshot> {
+const OWNER_REMEDY = 'Run pm list --all --type Reduction and use a listed id';
+const BUILTIN_TERMINAL_STATUSES = new Set<string | undefined>(['closed', 'canceled']);
+
+/** Read the reduction and its lifecycle metadata at the same native revision. */
+async function readOwner(host: Host, id: string) {
   capable(host);
   try {
     const got = await host.client.get(id, { outputInclude: 'full', outputBudget: 'unbounded', outputLimit: 'unbounded' });
     insist('item' in got && 'item_hash' in got && typeof got.item_hash === 'string', 'incomplete_read', 'The host omitted the selected owner revision');
-    insist(got.item.type === 'Reduction', 'invalid_record', 'Selected owner is not a Reduction');
+    insist(got.item.type === 'Reduction', 'invalid_record', 'Selected owner is not a Reduction', OWNER_REMEDY);
     const state = readState(got.item.reduce_state); insist(state.replay_receipts[0].result.identity === got.item.id, 'invalid_record', 'Stored creation identity differs from the native owner', 'Use the original owner or create a fresh reduction; do not transplant cached journals');
-    return { id: got.item.id, revision: got.item_hash, state };
-  } catch (error) { const failure = refusal(error); if (failure.code === 'item_not_found') throw new ReductionRefusal('not_found', 'Reduction owner was not found', 'Select an existing authorized owner'); throw failure; }
+    return { snapshot: { id: got.item.id, revision: got.item_hash, state }, status: got.item.status, closedAt: got.item.closed_at };
+  } catch (error) { const failure = refusal(error); if (failure.code === 'item_not_found') throw new ReductionRefusal('not_found', 'Reduction owner was not found', OWNER_REMEDY); throw failure; }
+}
+/** Complete selected-owner read, never a workspace scan or settings migration. */
+export async function readReduction(host: Host, id: string): Promise<Snapshot> {
+  return (await readOwner(host, id)).snapshot;
+}
+
+/** Respect native terminal status roles and closure metadata from older ports. */
+async function isTerminalOwner(host: Host, status: string | undefined, closedAt: string | undefined): Promise<boolean> {
+  if (host.client.schemaShowStatus) {
+    insist(status !== undefined, 'incomplete_read', 'The host omitted the selected owner status');
+    return (await host.client.schemaShowStatus(status)).status.roles.includes('terminal');
+  }
+  return Boolean(closedAt) || BUILTIN_TERMINAL_STATUSES.has(status);
 }
 /** Optional crash/interleaving seam; never authoritative state or a lock. */
 async function boundary(host: Host, step: string): Promise<void> { await host.boundary?.(step); }
@@ -93,9 +109,11 @@ export async function nextReductionTrial(host: Host, raw: NextTrialInput): Promi
 /** One shared native guarded write path; explicit stale writes never silently rebase. */
 async function mutate(host: Host, input: ReturnType<typeof RequestTrialInputSchema.parse> | ReturnType<typeof RecordOutcomeInputSchema.parse>): Promise<MutationReceipt> {
   try {
-    const snapshot = await readReduction(host, input.id); await boundary(host, 'after_read');
+    const { snapshot, status, closedAt } = await readOwner(host, input.id);
+    await boundary(host, 'after_read');
     const normalized = { ...input, id: snapshot.id }; const request_digest = requestDigest(normalized); const original = replay(snapshot.state, input.op, request_digest);
     if (original) return await receipt(host, snapshot.id, original, true, input.budget);
+    insist(!await isTerminalOwner(host, status, closedAt), 'owner_terminal', 'Reduction is closed', 'Reopen the reduction before reserving or recording a trial');
     insist(snapshot.revision === input.revision, 'revision_conflict', 'Caller revision is stale', 'Reread, review the current proposal or result, then explicitly retry');
     const state = structuredClone(snapshot.state); let identity: string; let content: unknown; let kind: 'request' | 'record';
     if ('proposal' in input) {
@@ -105,7 +123,7 @@ async function mutate(host: Host, input: ReturnType<typeof RequestTrialInputSche
       insist(advanced.candidate !== null && input.proposal === digest({ owner_id: snapshot.id, revision: snapshot.revision, candidate: advanced.candidate }), 'stale_proposal', 'Proposal does not match the current deterministic cursor', 'Read reduce next and reserve that exact proposal');
       identity = `trial-${state.requests.length + 1}`; content = { ...advanced.candidate, request_id: identity, state: 'pending' as const }; state.requests.push(content as ReductionState['requests'][number]); kind = 'request';
     } else {
-      const request = state.requests.find(row => row.request_id === input.request); insist(request, 'invalid_input', 'Reserved trial identity was not found');
+      const request = state.requests.find(row => row.request_id === input.request); insist(request, 'invalid_input', 'Reserved trial identity was not found', 'Run pm reduce packet with the owner id to find its trial ids');
       validateOutcome(state.definition, request.subset_digest, input.outcome);
       const verification = await host.verifyOutcome?.(input.outcome.evidence_ref) ?? null;
       identity = `observation-${state.observations.length + 1}`; content = { ...input.outcome, observation_id: identity, request_id: request.request_id, evidence: verification === null ? 'reported_oracle' as const : 'host_verified' as const, verification_digest: verification };
