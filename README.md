@@ -1,25 +1,40 @@
 # pm-reduce
 
-Debugging is context management. A minimized reproduction is useful only when the next agent can recover its input identity, oracle contract, trial history and outstanding checks. pm-reduce retains that context in native pm items, with durable trial reservations and qualified single-deletion certificates.
-
-The caller materializes and runs each trial. No package command starts a process, reads an input artifact, edits a source file or executes an oracle. The tracker stores atom references and digests; payloads remain in explicitly authorized caller artifacts.
+pm-reduce tracks attempts to shrink a failing input. It saves the ordered input parts, the test contract, each reserved trial and its result. You supply the input parts and run the test. The package stores references and digests in pm.
 
 ## Install
 
-Requires Node >=22.19 and pm-cli >=2026.11.5. Initialize a native tracker first so the package can activate its commands. In a fresh project run:
+Requires pm-cli 2026.11.5 or newer, with Node 22.19 or newer or native Bun. Initialize a native tracker first so the package can activate its commands. If `pm` is on your PATH, run this in a fresh project:
 
 ```sh
 pm init my-project --defaults
 ```
 
-Install from the npm registry with the pm host or your package manager.
+Then install from the registry. In an existing tracker, start here.
 
 ```sh
-pm package install pm-reduce
+pm package install npm:pm-reduce
+runtime=node
+```
+
+For a local npm installation in a new project:
+
+```sh
 npm install pm-reduce @unbrained/pm-cli
-bun add pm-reduce @unbrained/pm-cli
+npx --no-install pm init my-project --defaults --agent-guidance skip
 npx --no-install pm package install ./node_modules/pm-reduce
+pm() { npx --no-install pm "$@"; }
+runtime=node
+```
+
+For Bun in a new project:
+
+```sh
+bun add pm-reduce @unbrained/pm-cli
+bunx --bun --no-install pm init my-project --defaults --agent-guidance skip
 bunx --bun --no-install pm package install ./node_modules/pm-reduce
+pm() { bunx --bun --no-install pm "$@"; }
+runtime=bun
 ```
 
 To evaluate a source commit, start in the checkout. These commands pack it and install it in a fresh consumer directory.
@@ -61,47 +76,75 @@ receipt; unresolved or conflicting checks are not passing deletions.
 
 ## Commands
 
-| Command | Effect | Example |
-| --- | --- | --- |
-| `create` | Freeze atoms, oracle and trial limit in a new owner | `pm reduce create --id repro --op birth --input -` |
-| `next` | Read the exact next subset and proposal digest | `pm reduce next repro --json` |
-| `request` | Reserve one exact proposal, consuming one trial | `pm reduce request repro --proposal <digest> --revision <hash> --op reserve-1` |
-| `record` | Append an external oracle observation | `pm reduce record repro --request trial-1 --revision <hash> --op verdict-1 --input -` |
-| `certificate` | Check the complete recorded deletion witness set | `pm reduce certificate repro --json` |
-| `packet` | Read a bounded resume packet and journal page | `pm reduce packet repro --limit 1 --budget 1600 --json` |
+Run this in the same shell after installation. The demo input has two words. Its test reports a failure when the proposed subset contains `trigger`. The first trial tests the original input. Later trials test smaller subsets.
 
-`--op` is required on every write. Existing-owner writes require `--revision` from the current native owner. `request` recomputes its proposal; it accepts no caller-supplied subset. `record` takes the outcome object itself on stdin. `create` takes `{title,definition,related?}`. Inline JSON is also accepted as `--input '<json>'`. Input is at most 256 KiB and must be well-formed UTF-8 JSON.
+```sh
+pm create --id demo-source --type Task --title 'Demo test input' --description 'plain trigger'
+pm get demo-source --json > demo-source.json
+cat > reduction-demo.mjs <<'JS'
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
-Definition fields:
+const load = name => JSON.parse(readFileSync(name, 'utf8'));
+const sha = text => createHash('sha256').update(text).digest('hex');
+const ref = ({ item, item_hash }) => ({
+  item_id: item.id, item_hash, field_pointer: '/description',
+  content_digest: sha(item.description),
+});
 
-```typescript
-{
-  atoms: [{ atom_id, payload_digest, source_ref, label? }],
-  composition: 'ordered_subset', original_digest,
-  oracle: {
-    oracle_key, recipe_digest, subject_digest, environment_digest,
-    target_failure_signature, result_schema_digest,
-    deterministic_declared: true
-  },
-  max_trials: 255, predecessor?: source_ref
+if (process.argv[2] === 'create') {
+  const source = load('demo-source.json');
+  const atoms = source.item.description.split(' ').map(word => ({
+    atom_id: word, payload_digest: sha(word), source_ref: ref(source),
+  }));
+  const oracle = {
+    oracle_key: 'demo', recipe_digest: sha('trigger membership'),
+    subject_digest: sha('word list'), environment_digest: sha('demo v1'),
+    target_failure_signature: 'trigger-present', result_schema_digest: sha('demo verdict'),
+    deterministic_declared: true,
+  };
+  console.log(JSON.stringify({ title: 'Find the trigger', definition: {
+    atoms, oracle, composition: 'ordered_subset',
+    original_digest: sha(source.item.description), max_trials: 8,
+  } }));
+} else {
+  const { oracle } = load('demo-definition.json').definition;
+  const { candidate } = load('demo-next.json').data;
+  const actual_signature = candidate.subset_ids.includes('trigger') ? oracle.target_failure_signature : null;
+  console.log(JSON.stringify({
+    result: actual_signature ? 'target_fail' : 'pass', completed: true, actual_signature,
+    reason: 'Checked trigger membership in the reserved subset.',
+    evidence_ref: ref(load('demo-source.json')), observed_at: new Date().toISOString(),
+    recorder: 'demo', subset_digest: candidate.subset_digest,
+    oracle_digest: sha(JSON.stringify(oracle, Object.keys(oracle).sort())),
+    recipe_digest: oracle.recipe_digest, subject_digest: oracle.subject_digest,
+    environment_digest: oracle.environment_digest, result_schema_digest: oracle.result_schema_digest,
+  }));
 }
+JS
+"$runtime" reduction-demo.mjs create > demo-definition.json
+pm reduce create --id repro --op birth --input - < demo-definition.json
+pm reduce next repro --json > demo-next.json
+proposal=$("$runtime" -p 'require("./demo-next.json").data.proposal_digest')
+revision=$("$runtime" -p 'require("./demo-next.json").revision')
+pm reduce request repro --proposal "$proposal" --revision "$revision" --op reserve-1 --json > demo-trial.json
+"$runtime" reduction-demo.mjs record > demo-outcome.json
+trial=$("$runtime" -p 'require("./demo-trial.json").data.result.identity')
+revision=$("$runtime" -p 'require("./demo-trial.json").revision')
+pm reduce record repro --request "$trial" --revision "$revision" --op verdict-1 --input - < demo-outcome.json
+pm reduce certificate repro --json
+pm reduce packet repro --limit 1 --budget 1600 --json
 ```
 
-A source reference is `{item_id,item_hash,field_pointer,content_digest,citation_id?}`. Every digest is 64 lowercase SHA-256 hex characters. Atom IDs are unique; ordering is immutable. `related` names native investigation links. Metadata changes require a new owner; cached trials do not migrate to it.
+The certificate is incomplete after one trial. For a real reduction, persist the external execution result and use its source reference as evidence. Run `pm reduce next` with the owner ID for the next proposal. Use a fresh operation key for each new action. Reuse the original request and key when recovering a lost receipt.
 
-Outcome fields:
+Find owner IDs with `pm list --all --type Reduction` and trial IDs in the packet. Closed reductions remain readable. Reopen them to reserve or record another trial.
 
-```typescript
-{
-  result: 'target_fail' | 'pass' | 'unresolved', completed: boolean,
-  actual_signature: string | null, reason: string,
-  evidence_ref: source_ref, observed_at: '2026-11-06T00:00:00Z', recorder: 'agent',
-  subset_digest, oracle_digest, recipe_digest, subject_digest,
-  environment_digest, result_schema_digest
-}
-```
+Every write takes `--op`. An existing owner write also takes its current `--revision`. A reservation requires the proposal digest from `next`. Supply `create` with `{title,definition,related?}` and `record` with the outcome object. Use an inline JSON object or `--input -` for JSON from stdin. The input limit is 256 KiB of valid UTF-8.
 
-`target_fail` requires the exact declared signature and a completed verdict. `pass` requires a completed verdict and null signature. Other failures, timeouts, missing artifacts and interrupted executions are `unresolved`. Every submitted identity must match the reservation. Conflicting conclusive observations suspend search as `flaky_oracle`; no majority vote occurs.
+A source reference is `{item_id,item_hash,field_pointer,content_digest,citation_id?}`. Every digest is 64 lowercase SHA-256 hex characters. Give atoms unique IDs in a fixed order. An atom may have a `label`, a definition may have a `predecessor` source reference, and `related` links native investigation items. For metadata changes, create a new owner with an empty trial cache.
+
+`target_fail` requires the exact declared signature and a completed verdict. `pass` requires a completed verdict and null signature. Other failures, timeouts, missing artifacts and interrupted executions are `unresolved`. Every submitted identity must match the reservation. Conflicting conclusive observations suspend search as `flaky_oracle`. Use `Z` or a numeric offset in `observed_at`.
 
 A pending request survives a crash. Inspect `next` or `packet`, retrieve the caller's retained external result and record it under that request. Rerunning the external oracle deliberately produces another observation under the same request with a distinct operation key. The package deduplicates recording; it cannot promise external exactly-once execution.
 
@@ -110,35 +153,17 @@ A pending request survives a crash. Inspect `next` or `packet`, retrieve the cal
 The domain SDK operations below return promises and throw `ReductionRefusal` with `code`, `message`, `remedy`, `retryable` and bounded details. Unexpected output-fitter failures use `output_unavailable` for reads and `outcome_unknown` for mutation receipts; typed host refusals and output-budget retry hints are preserved. Pure schema and kernel helpers remain synchronous. Strict Zod schemas are exported for every nested input and persisted record. CLI and SDK use the same pure kernel and write path.
 
 ```typescript
-import {
-  createDirectoryHost, createReduction, nextReductionTrial,
-  requestReductionTrial, recordReductionOutcome, reductionCertificate,
-  reductionPacket, readReduction
-} from 'pm-reduce';
+import { createDirectoryHost, readReduction, reductionPacket } from 'pm-reduce';
 
 // The host binds an already initialized tracker: run `pm init` (or the native
 // client's init) once before creating owners, or creation refuses with
 // `tracker_not_initialized`.
 const host = createDirectoryHost('.agents/pm', 'debug-agent');
-// Hosting applications must authorize access before constructing or injecting a host.
-await createReduction(host, { id: 'repro', op: 'birth', title: 'Import failure', definition });
-const next = await nextReductionTrial(host, { id: 'repro' });
-if (next.candidate && next.proposal_digest) {
-  const reserved = await requestReductionTrial(host, {
-    id: next.owner_id, op: 'reserve-1', revision: next.revision,
-    proposal: next.proposal_digest
-  });
-  // Materialize exactly next.candidate.subset_ids, verify payloads, run the oracle.
-  // externalOutcome is supplied by that authorized caller, not pm-reduce.
-  await recordReductionOutcome(host, {
-    id: next.owner_id, op: 'verdict-1', revision: reserved.revision,
-    request: reserved.result.identity, outcome: externalOutcome
-  });
-}
-const proof = await reductionCertificate(host, { id: 'repro' });
-const packet = await reductionPacket(host, { id: 'repro', limit: 1 });
-const complete = await readReduction(host, 'repro');
+const owner = await readReduction(host, 'repro');
+const packet = await reductionPacket(host, { id: owner.id, limit: 1 });
 ```
+
+This reads the owner from the CLI demo. Authorize access before creating or injecting a host. To drive trials, use `createReduction`, `nextReductionTrial`, `requestReductionTrial`, `recordReductionOutcome` and `reductionCertificate`. Reserve the exact proposal digest and revision, verify the payloads and run the test on the proposed subset. Pass the reservation's `result.identity` and `revision` to `recordReductionOutcome` with the external result.
 
 `readReduction` is an authorized unbounded selected-owner SDK read for integrators. The six domain commands apply the budget contract. `advanceReduction(state)`, `canonicalSubsetDigest(definition,ids)` and `validateReductionCertificate(state,claimed?)` are pure APIs. The certificate checker reconstructs the witness set and refuses a mismatched supplied certificate. `readState` validates storage and its journal projections. `canonical` returns canonical JSON; `digest` hashes that JSON with SHA-256. Both preserve array order and exact string whitespace; artifact byte hashes are the caller's responsibility.
 

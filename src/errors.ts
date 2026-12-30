@@ -25,7 +25,9 @@ export function insist(ok: unknown, code: string, message: string, remedy?: stri
 export function refusal(error: unknown): ReductionRefusal {
   if (error instanceof ReductionRefusal) return error;
   if (isPmCliExpectedError(error) && typeof error.code === 'string') {
-    const remedy = 'Reread the authorized owner and reconcile the original operation key';
+    const remedy = error.code === 'item_deleted'
+      ? 'Run pm restore --help to restore the deleted reduction, or choose another owner'
+      : 'Reread the authorized owner and reconcile the original operation key';
     return new ReductionRefusal(error.code === 'item_revision_conflict' ? 'revision_conflict' : error.code, 'Native host refused the operation', remedy, {}, error.exitCode);
   }
   return new ReductionRefusal('outcome_unknown', 'The host outcome could not be verified', 'Read back the original operation key before retrying; retain the same key');

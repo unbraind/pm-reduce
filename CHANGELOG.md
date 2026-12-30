@@ -12,6 +12,7 @@
 
 ### Dependencies
 
+- Bump minimatch from 11.0.12 to 11.0.31 ([#108](https://github.com/unbraind/pm-reduce/pull/108))
 - Bump the pm-toolchain group with 2 updates ([#106](https://github.com/unbraind/pm-reduce/pull/106))
 
 ## 2026.12.29 - 2026-12-29

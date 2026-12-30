@@ -1,0 +1,28 @@
+id: reduce-first-use
+title: Make the first pm-reduce session work
+description: "Exercise the fresh npm and Bun setup and the trial lifecycle through CLI, SDK and MCP."
+type: Issue
+status: open
+priority: 2
+tags: []
+created_at: "2026-12-30T02:17:55.030Z"
+updated_at: "2026-12-30T02:26:22.866Z"
+author: codex-agent
+comments[3]{created_at,author,text}:
+  "2026-12-30T02:22:28.651Z",codex-agent,"On pm 2026.12.29 the bare registry install gives exit 3 and recommends npm:pm-reduce. The README has no runnable first trial. Tests reproduced fresh writes on built-in and custom terminal statuses, offset rejection, missing lookup commands, and output_unavailable for an MCP packet that needs paging."
+  "2026-12-30T02:26:09.910Z",codex-agent,"Focused tests show six regressions fail before the corresponding fixes and pass afterward. The final targeted command passed 18 tests across first use, corpus privacy, documentation and help. Published npm/Git and packed Bun/plain consumers reserved and recorded the first trial from the new walkthrough. The certificate stayed incomplete as expected."
+  "2026-12-30T02:26:13.397Z",codex-agent,"With pm 2026.12.29, two concurrent CLI reservations admitted one and refused the stale writer. A CLI-created reduction accepted SDK writes. German text with quotes and emoji and a custom active status worked. On a tracker with 1,000 added tasks, Node and Bun returned one of five observations with a continuation. MCP with args succeeded; putting the same ID in a named operand failed per the tracked host issue."
+files[8]{path,scope}:
+  README.md,project
+  src/api.ts,project
+  src/commands.ts,project
+  src/errors.ts,project
+  src/host.ts,project
+  src/output.ts,project
+  src/schema.ts,project
+  test/first-use.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/first-use.test.ts,project,codex-agent,"2026-12-30T02:24:33.233Z",local_mutation,fix/first-use
+docs[1]{path,scope}:
+  README.md,project
+body: ""

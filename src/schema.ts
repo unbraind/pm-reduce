@@ -24,7 +24,7 @@ export const CandidateSchema = z.strictObject({ subset_ids: z.array(KeySchema).m
 /** One durable reservation; completed means an outcome exists, not external exactly-once execution. */
 export const TrialRequestSchema = CandidateSchema.extend({ request_id: KeySchema, state: z.enum(['pending', 'completed']) });
 /** Exact submitted result contract; other failures are unresolved. */
-export const OutcomeSchema = z.strictObject({ result: z.enum(['target_fail', 'pass', 'unresolved']), completed: z.boolean(), actual_signature: z.string().min(1).max(128).nullable(), reason: z.string().max(256), evidence_ref: SourceRefSchema, observed_at: z.iso.datetime(), recorder: KeySchema, subset_digest: DigestSchema, oracle_digest: DigestSchema, recipe_digest: DigestSchema, subject_digest: DigestSchema, environment_digest: DigestSchema, result_schema_digest: DigestSchema });
+export const OutcomeSchema = z.strictObject({ result: z.enum(['target_fail', 'pass', 'unresolved']), completed: z.boolean(), actual_signature: z.string().min(1).max(128).nullable(), reason: z.string().max(256), evidence_ref: SourceRefSchema, observed_at: z.iso.datetime({ offset: true }), recorder: KeySchema, subset_digest: DigestSchema, oracle_digest: DigestSchema, recipe_digest: DigestSchema, subject_digest: DigestSchema, environment_digest: DigestSchema, result_schema_digest: DigestSchema });
 /** Observations are immutable and may disagree; no majority vote is performed. */
 export const ObservationSchema = OutcomeSchema.extend({ observation_id: KeySchema, request_id: KeySchema, evidence: z.enum(['reported_oracle', 'host_verified']), verification_digest: DigestSchema.nullable() });
 /** Compact historical result retains committed identity apart from the current revision. */

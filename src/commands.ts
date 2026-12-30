@@ -96,6 +96,6 @@ export function register(api: ExtensionApi): void {
       const description = flag === 'input' ? `JSON object with ${INPUTS[name]}; "-" reads it from stdin` : OPTIONS[flag as keyof typeof OPTIONS];
       return { long: `--${flag}`, value_type: 'string', value_name: flag, required, description };
     });
-    api.registerCommand(defineCommand({ ...(['next', 'certificate', 'packet'].includes(name) ? { read_output: { row_keys: [] } } : {}), name: `reduce ${name}`, description, intent: 'Retain exact reduction trials and qualified evidence across context resets', arguments: args.map(arg => ({ name: arg, required: true, description: 'Id of a reduction; pm list-all --type Reduction shows them' })), flags, examples: [example], run: ctx => runCommand(name, ctx) }));
+    api.registerCommand(defineCommand({ ...(['next', 'certificate', 'packet'].includes(name) ? { read_output: { row_keys: [] } } : {}), name: `reduce ${name}`, description, intent: 'Retain exact reduction trials and qualified evidence across context resets', arguments: args.map(arg => ({ name: arg, required: true, description: 'Id of a reduction. Run pm list --all --type Reduction to find it' })), flags, examples: [example], run: ctx => runCommand(name, ctx) }));
   }
 }
