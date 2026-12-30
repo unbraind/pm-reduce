@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Fixed
+
+- Verify unbundled canonical release tags under coverage CI ([reduce-coverage-ci-provenance](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/issues/reduce-coverage-ci-provenance.toon))
+
+### Other
+
+- Cover the release scripts in the coverage gate ([reduce-release-script-coverage](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/tasks/reduce-release-script-coverage.toon))
+
 ### Dependencies
 
 - Bump the pm-toolchain group with 2 updates ([#106](https://github.com/unbraind/pm-reduce/pull/106))
