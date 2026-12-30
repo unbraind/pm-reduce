@@ -199,7 +199,7 @@ bun run release:check
 npm run test:real-data
 ```
 
-The release gate includes full production-source coverage at 100% statements, branches, functions and lines, typecheck, ESLint, docstrings, zero duplicate token blocks, native health, identity/privacy, pack allowlist, production audit, changelog, attestation, packed npm/Bun consumers and disposable behavioral reverts. CI callers and identity policy follow the fleet scaffold.
+The release gate includes 100% statement, branch, function and line coverage of production sources and release scripts, typecheck, ESLint, docstrings, zero duplicate token blocks, native health, identity/privacy, pack allowlist, production audit, changelog, attestation, packed npm/Bun consumers and disposable behavioral reverts. The coverage runner sets up instrumentation and is the sole script excluded from measurement. CI callers and identity policy follow the fleet scaffold.
 
 Automated npm publication requires the maintainer to configure a GitHub Actions
 [trusted publisher](https://docs.npmjs.com/trusted-publishers/) for this repository

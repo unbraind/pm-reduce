@@ -130,7 +130,8 @@
   "coverageGate": {
     "sources": [
       "src",
-      "index.ts"
+      "index.ts",
+      "scripts"
     ],
     "tests": [
       "test/*.test.ts"
