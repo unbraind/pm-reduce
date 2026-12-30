@@ -1,0 +1,19 @@
+id: reduce-coverage-ci-provenance
+title: Verify unbundled canonical release tags under coverage CI
+description: "Follow-up to reduce-ci-token. The Node 26 release job for PR 107 passes the new release-script cases and fails the existing recovery caller test with unverified-offline. Both original and revised coverage runners apply the same npm environment filter to the test process. The filter removes GitHub authentication inputs, and the installed pm-ops metadata omits v2026.12.23. A disposable offline check reproduces the same verdict. The release lookup needs a verified provenance path for tags outside the bundled snapshot."
+type: Issue
+status: open
+priority: 2
+tags[3]: ci,coverage,release
+created_at: "2026-12-30T00:36:09.813Z"
+updated_at: "2026-12-30T00:36:16.103Z"
+author: codex-agent
+acceptance_criteria: "Coverage CI verifies the canonical SHA for unbundled tags, and the independent offline path still refuses unresolved provenance."
+comments[1]{created_at,author,text}:
+  "2026-12-30T00:36:16.102Z",codex-agent,"Node 26 receipt: https://github.com/unbraind/pm-reduce/actions/runs/52637065931/job/162889372144. The release-workflow test and environment filter are byte-identical to main, and main and this branch pass the same sanitized environment to the coverage test process."
+files[2]{path,scope}:
+  scripts/coverage-gate.ts,project
+  test/release-workflow.test.ts,project
+docs[1]{path,scope}:
+  .github/workflows/ci.yml,project
+body: ""
