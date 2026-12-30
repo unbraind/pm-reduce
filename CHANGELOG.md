@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Make the first pm-reduce session work ([reduce-first-use](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/issues/reduce-first-use.toon))
 - Verify unbundled canonical release tags under coverage CI ([reduce-coverage-ci-provenance](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/issues/reduce-coverage-ci-provenance.toon))
 
 ### Other
