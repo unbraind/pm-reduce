@@ -12,7 +12,8 @@ import { npmEnvironment } from '../scripts/environment.ts';
 for (const status of ['closed', 'archived']) {
   test('fresh writes refuse terminal reductions with status ' + status, async t => {
     const { host, id, native, pmRoot, birth } = await fixture(t);
-    const { input, receipt, candidate } = await reserve(host, id);
+    const legacy = { ...host, client: { ...host.client, schemaShowStatus: undefined } };
+    const { input, receipt, candidate } = await reserve(status === 'closed' ? legacy : host, id);
     if (status === 'closed') await native.close(id, 'Fixture complete');
     else {
       await native.schemaAddStatus(status, { role: ['terminal'] });
@@ -20,9 +21,11 @@ for (const status of ['closed', 'archived']) {
     }
     const { revision } = await readReduction(host, id);
     const count = await historyEvents(pmRoot, id);
-    await assert.rejects(recordReductionOutcome(host, {
+    const verdict = {
       id, revision, request: receipt.result.identity, op: 'record', outcome: outcome(birth.definition, candidate.subset_digest),
-    }), { code: 'owner_terminal' });
+    };
+    await assert.rejects(recordReductionOutcome(host, verdict), { code: 'owner_terminal' });
+    if (status === 'closed') await assert.rejects(recordReductionOutcome(legacy, verdict), { code: 'owner_terminal' });
     assert.equal((await requestReductionTrial(host, input)).replayed, true);
     assert.ok((await reductionCertificate(host, { id })).certificate);
     assert.equal(await historyEvents(pmRoot, id), count);

@@ -20,6 +20,7 @@ export function assertCompletionCapacity(receipts: number, bytes: number): void 
   insist(receipts < REPLAY_RECEIPT_CAPACITY && bytes + 32768 <= 262144, 'capacity_exceeded', 'Reduction journal cannot retain this trial and its outcome', 'Create a successor owner; never prune replay identities');
 }
 const OWNER_REMEDY = 'Run pm list --all --type Reduction and use a listed id';
+const BUILTIN_TERMINAL_STATUSES = new Set<string | undefined>(['closed', 'canceled']);
 
 /** Read the reduction and its lifecycle metadata at the same native revision. */
 async function readOwner(host: Host, id: string) {
@@ -39,10 +40,11 @@ export async function readReduction(host: Host, id: string): Promise<Snapshot> {
 
 /** Respect native terminal status roles and closure metadata from older ports. */
 async function isTerminalOwner(host: Host, status: string | undefined, closedAt: string | undefined): Promise<boolean> {
-  if (status !== undefined && host.client.schemaShowStatus) {
+  if (host.client.schemaShowStatus) {
+    insist(status !== undefined, 'incomplete_read', 'The host omitted the selected owner status');
     return (await host.client.schemaShowStatus(status)).status.roles.includes('terminal');
   }
-  return Boolean(closedAt) || status === 'closed' || status === 'canceled';
+  return Boolean(closedAt) || BUILTIN_TERMINAL_STATUSES.has(status);
 }
 /** Optional crash/interleaving seam; never authoritative state or a lock. */
 async function boundary(host: Host, step: string): Promise<void> { await host.boundary?.(step); }
