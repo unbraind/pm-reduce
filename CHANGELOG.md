@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- The coverage gate breaks the daily release on Node 22.19 ([reduce-coverage-gate-node-22](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/issues/reduce-coverage-gate-node-22.toon))
 - Make the first pm-reduce session work ([reduce-first-use](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/issues/reduce-first-use.toon))
 - Verify unbundled canonical release tags under coverage CI ([reduce-coverage-ci-provenance](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/issues/reduce-coverage-ci-provenance.toon))
 
