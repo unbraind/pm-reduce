@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.31 - 2026-12-31
+
+### Dependencies
+
+- Bump the pm-toolchain group with 2 updates ([#112](https://github.com/unbraind/pm-reduce/pull/112))
+
 ## 2026.12.30 - 2026-12-30
 
 ### Fixed
