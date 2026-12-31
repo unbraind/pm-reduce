@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Dependencies
+
+- Bump the pm-toolchain group across 1 directory with 2 updates
+- Bump jscpd ([#116](https://github.com/unbraind/pm-reduce/pull/116))
+- Bump tar and @unbrained/pm-cli ([#114](https://github.com/unbraind/pm-reduce/pull/114))
+
 ## 2026.12.31 - 2026-12-31
 
 ### Dependencies
