@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Use a patched glob in the coverage tool ([reduce-glob-15](https://github.com/unbraind/pm-reduce/blob/main/.agents/pm/chores/reduce-glob-15.toon))
+
+### Dependencies
+
+- Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml ([#118](https://github.com/unbraind/pm-reduce/pull/118))
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#119](https://github.com/unbraind/pm-reduce/pull/119))
+
 ## 2027.1.1 - 2027-01-01
 
 ### Dependencies
