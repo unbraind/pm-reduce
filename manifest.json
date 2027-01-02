@@ -1,6 +1,6 @@
 {
   "name": "pm-reduce",
-  "version": "2027.1.1",
+  "version": "2027.1.2",
   "description": "Durable failure-input reduction and qualified minimality receipts",
   "author": "@unbraind",
   "entry": "./dist/index.js",
